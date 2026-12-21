@@ -1683,7 +1683,7 @@ window.calSelectDate=calSelectDate;
 
 // ===== 리포트 자료 =====
 const RP_STAFF=['김성래','김동인','김원주','윤대성'];
-const RP_KINDS=['가바나','펌프','노즐','뉴메틱','명판','기타'];
+const RP_KINDS=['가바나','펌프','노즐','뉴메틱','주유기','명판','기타'];
 const RP_TAGS=['POL작업'];
 let reportMap={}, rpCur=null, rpPhotos=[], rpBusy=false, rpPhotosReady=false;
 const rpEl=id=>document.getElementById(id);
@@ -1792,11 +1792,11 @@ function drawDays(){
   });
   drawMiss();
 }
-// 빠진 것 알림: 일정의 작업 기호(G 가바나, P 펌프, N 노즐, U 뉴메틱)와 올린 사진 종류를 비교
+// 빠진 것 알림: 일정의 작업 기호(G 가바나, P 펌프, N 노즐, U 뉴메틱, L 주유기)와 올린 사진 종류를 비교
 function rpMissing(){
   const f=rpForm(),w=((rpCur.메인작업||'')+(rpCur.발전기작업||'')).toUpperCase(),o=[];
   const kinds=new Set(rpPhotos.map(p=>p.kind));
-  const need=[['G','가바나'],['P','펌프'],['N','노즐'],['U','뉴메틱']].filter(([c,k])=>w.includes(c)&&!kinds.has(k)).map(x=>x[1]);
+  const need=[['G','가바나'],['P','펌프'],['N','노즐'],['U','뉴메틱'],['L','주유기']].filter(([c,k])=>w.includes(c)&&!kinds.has(k)).map(x=>x[1]);
   if(rpPhotosReady){
     if(need.length) need.forEach(k=>o.push(`${k} 공정간 사진`));
     else if(!rpPhotos.length) o.push('공정간 사진');
