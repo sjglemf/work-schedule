@@ -449,6 +449,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
     <div id="rpDays"></div>
     <div class="form-group"><label>POL에서 작업했으면 눌러주세요</label><div class="check-grid" id="rpTags"></div></div>
     <div class="form-group"><label for="rp_memo">메모</label><textarea class="form-input" id="rp_memo" rows="4" placeholder="부품, 특이사항을 적어주세요. 수리한 건 수리라고 적어주세요."></textarea></div>
+    <button id="rpMake" onclick="makeReport()" style="display:none;width:100%;background:#1c1c1e;border:none;border-radius:14px;padding:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer;margin-bottom:10px">📄 리포트 만들기</button>
     <button id="rpZip" onclick="downloadReport()" style="width:100%;background:#fff;border:1.5px solid #0a6fd6;border-radius:14px;padding:14px;font-size:16px;font-weight:700;color:#0a6fd6;cursor:pointer;margin-bottom:10px">⬇ PC로 한 번에 내려받기</button>
     <button onclick="clearReport()" style="width:100%;background:none;border:none;padding:12px;font-size:14px;font-weight:600;color:#c62828;cursor:pointer">리포트 끝남 · 올린 자료 지우기</button>
   </div>
@@ -1797,6 +1798,22 @@ async function downloadReport(){
   setTimeout(()=>URL.revokeObjectURL(u),60000);
   showToast(`⬇ 사진 ${rpPhotos.length}장 내려받았습니다`);
 }
+// 리포트 만들기: 클로드 데스크톱 앱을 열고 요청 글을 채워줌 (PC에서만 보임)
+const rpIsPhone=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+if(!rpIsPhone) rpEl('rpMake').style.display='block';
+function reportPrompt(){
+  const d=rpCur,m=reportMap[rpKey(d)]||{},days=(m.작업일||[]).map(x=>x.날짜);
+  return `${d.선명} 리포트 써줘.\n입항일 ${d.날짜||'-'} 건이고, 작업일은 ${days.length?days.join(', '):'어플에 없음'}.\n검사표와 작업일, 메모는 작업스케줄 어플의 리포트 자료에서 읽고, 작업사진은 내 PC 바탕화면 작업 폴더에서 찾아줘.`;
+}
+function makeReport(){
+  if(rpBusy){alert('사진을 올리는 중입니다.');return;}
+  const m=reportMap[rpKey(rpCur)]||{},miss=[];
+  if(!(m.사진수>0)) miss.push('검사표 사진');
+  if(!(m.작업일||[]).length) miss.push('작업한 날');
+  if(miss.length&&!confirm(`저장된 ${miss.join(', ')}이 없습니다. 그래도 만들까요?`))return;
+  location.href='claude://claude.ai/new?q='+encodeURIComponent(reportPrompt());
+  showToast('클로드가 열리면 보내기를 눌러주세요');
+}
 async function clearReport(){
   if(rpBusy)return;
   if(!confirm(`${rpCur.선명}에 올린 사진과 작업 내용을 모두 지울까요?\nPC로 먼저 내려받으셨는지 확인하세요. 되돌릴 수 없습니다.`))return;
@@ -1807,7 +1824,7 @@ async function clearReport(){
     rpFreeUrls();closeReport();showToast('🗑 리포트 자료를 지웠습니다');
   }catch(e){rpFail(e);}
 }
-Object.assign(window,{openReport,closeReport,saveReport,downloadReport,clearReport});
+Object.assign(window,{openReport,closeReport,saveReport,downloadReport,clearReport,makeReport,reportPrompt});
 
 init();
 </script>
