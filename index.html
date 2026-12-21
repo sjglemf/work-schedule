@@ -125,6 +125,21 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
 .vessel-name{font-size:15px;font-weight:700;color:#1c1c1e;margin-bottom:3px}
 .vessel-sub{font-size:12px;color:#8e8e93}
 .vessel-badges{display:flex;gap:4px;flex-shrink:0}
+/* 리포트 자료 */
+.rp-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;align-self:stretch;min-width:58px;min-height:44px;background:#fff;border:1.5px solid #0a6fd6;color:#0a6fd6;border-radius:10px;padding:4px 8px;font-size:12px;font-weight:700;line-height:1.3;white-space:nowrap;cursor:pointer;font-family:inherit}
+.rp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-bottom:14px}
+.rp-pic{position:relative;border-radius:10px;overflow:hidden;background:#f2f2f7}
+.rp-pic img{width:100%;height:96px;object-fit:cover;display:block}
+.rp-pic div{font-size:12px;font-weight:600;padding:4px 6px;text-align:center}
+.rp-pic button{position:absolute;top:4px;right:4px;width:28px;height:28px;border:none;border-radius:50%;background:rgba(0,0,0,.65);color:#fff;font-size:14px;cursor:pointer}
+.rp-kind{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;margin-bottom:12px}
+.rp-kind label{background:#e8f2ff;color:#0a5db5;border-radius:12px;padding:12px 6px;text-align:center;font-size:14px;font-weight:700;cursor:pointer}
+/* 작업일 */
+.rp-day{border-top:1px solid #e5e5ea;padding:10px 0}
+.rp-day b{font-size:14px}.rp-day .n{font-size:13px;color:#5e5e63;margin-left:6px}
+.rp-day .check-grid{padding:8px 0 0;gap:6px}.rp-day .check-chip{font-size:13px;padding:7px 11px}
+#rpCal button.cal-cell{border:none;font-family:inherit;width:100%}
+#rpDays{margin-bottom:14px}
 /* 토스트 */
 .toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#1c1c1e;color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1}
@@ -150,6 +165,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
 .cal-day-card{background:#fff;border:1px solid #e5e5ea;border-radius:10px;padding:10px 12px;margin-bottom:6px}
 </style>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" integrity="sha384-TiCUE00h649CAMonG018J2ujOgDKW/kVWlChEuu4jK2vxfAAD0eZxzCKakxg55G4" crossorigin="anonymous"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -417,6 +433,28 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
   </div>
 </div>
 
+<!-- 리포트 자료 -->
+<div class="overlay" id="reportOverlay" onclick="closeReport()"></div>
+<div class="bottom-sheet" id="reportSheet">
+  <div class="bs-handle"></div>
+  <div class="bs-header"><h2 id="rpTitle">📷 리포트 자료</h2><button class="bs-close" onclick="closeReport()">✕</button></div>
+  <div class="bs-body">
+    <div class="form-group"><label>올리는 사람<span class="req">*</span></label><div class="check-grid" id="rpBy"></div></div>
+    <div class="form-divider">검사표 · 명판 사진</div>
+    <div class="rp-kind" id="rpKinds"></div>
+    <div id="rpStatus" aria-live="polite" style="font-size:13px;color:#5e5e63;margin-bottom:8px"></div>
+    <div class="rp-grid" id="rpPics"></div>
+    <div class="form-divider">작업 내용</div>
+    <div class="form-group"><label>작업한 날을 모두 눌러주세요<span class="req">*</span></label><div class="cal-wrap" id="rpCal" style="width:100%;margin-top:0"></div></div>
+    <div id="rpDays"></div>
+    <div class="form-group"><label>POL에서 작업했으면 눌러주세요</label><div class="check-grid" id="rpTags"></div></div>
+    <div class="form-group"><label for="rp_memo">메모</label><textarea class="form-input" id="rp_memo" rows="4" placeholder="부품, 특이사항을 적어주세요. 수리한 건 수리라고 적어주세요."></textarea></div>
+    <button id="rpZip" onclick="downloadReport()" style="width:100%;background:#fff;border:1.5px solid #0a6fd6;border-radius:14px;padding:14px;font-size:16px;font-weight:700;color:#0a6fd6;cursor:pointer;margin-bottom:10px">⬇ PC로 한 번에 내려받기</button>
+    <button onclick="clearReport()" style="width:100%;background:none;border:none;padding:12px;font-size:14px;font-weight:600;color:#c62828;cursor:pointer">리포트 끝남 · 올린 자료 지우기</button>
+  </div>
+  <div class="bs-footer"><button class="btn-blue" id="rpSave" onclick="saveReport()">💾 작업 내용 저장</button></div>
+</div>
+
 <!-- 선박 정보 모달 -->
 <div class="overlay" id="shipOverlay" onclick="closeShipModal()"></div>
 <div class="bottom-sheet" id="shipModal" style="max-height:75vh">
@@ -435,7 +473,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, updateDoc, deleteDoc, setDoc, doc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, addDoc, updateDoc, deleteDoc, setDoc, doc, onSnapshot, query, orderBy, where, getDocs, Bytes, increment } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // 캐시 방지: 과거에 등록된 서비스워커가 있으면 제거 (옛 버전 고착 방지)
 if('serviceWorker' in navigator){
@@ -734,6 +772,7 @@ function renderList(){
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px">
         <div style="flex:1;min-width:0">${mainSec}${genSec}</div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+          <button class="rp-btn" onclick="openReport(${start+i})" aria-label="리포트 자료 올리기"><span>📷</span><span>자료${reportCount(d)}</span></button>
           ${ddayBlock}
         </div>
       </div>
@@ -1547,6 +1586,228 @@ window.toggleCalendarView=toggleCalendarView;
 window.calPrevMonth=calPrevMonth;
 window.calNextMonth=calNextMonth;
 window.calSelectDate=calSelectDate;
+
+// ===== 리포트 자료 =====
+const RP_STAFF=['김성래','김동인','김원주','윤대성'];
+const RP_KINDS=['가바나','펌프','노즐','명판','기타'];
+const RP_TAGS=['POL작업'];
+let reportMap={}, rpCur=null, rpPhotos=[], rpBusy=false;
+const rpEl=id=>document.getElementById(id);
+const rpKey=d=>d._fbId||d._uid;
+function reportCount(d){const n=reportMap[rpKey(d)]?.사진수||0;return n>0?` ${n}장`:'';}
+onSnapshot(collection(db,'reports'),snap=>{
+  reportMap={};snap.docs.forEach(x=>{reportMap[x.id]=x.data();});
+  if(filtered.length) renderList();
+},()=>{});
+function rpFail(e){
+  const denied=String(e&&e.code||'').includes('permission');
+  alert(denied?'저장 권한이 없습니다. 파이어베이스 규칙 설정이 필요합니다.':'실패했습니다: '+(e.message||e));
+}
+function rpStatus(t){rpEl('rpStatus').textContent=t;}
+function rpChips(id,list,on,single){
+  const box=rpEl(id);box.replaceChildren();
+  list.forEach(v=>{
+    const b=document.createElement('button');b.type='button';b.textContent=v;
+    const set=x=>{b.classList.toggle('active',x);b.setAttribute('aria-pressed',x);};
+    b.className='check-chip';set(on.includes(v));
+    b.onclick=()=>{
+      const next=single?true:!b.classList.contains('active');
+      if(single) box.querySelectorAll('button').forEach(o=>{o.classList.remove('active');o.setAttribute('aria-pressed',false);});
+      set(next);
+      if(id==='rpBy'){try{localStorage.setItem('rpBy',v);}catch(e){}}
+    };
+    box.appendChild(b);
+  });
+}
+const rpPicked=id=>[...rpEl(id).querySelectorAll('.active')].map(b=>b.textContent);
+async function openReport(idx){
+  const d=filtered[idx];if(!d)return;
+  rpCur=d;const m=reportMap[rpKey(d)]||{};
+  rpEl('rpTitle').textContent='📷 '+(d.선명||'리포트 자료');
+  let me='';try{me=localStorage.getItem('rpBy')||'';}catch(e){}
+  rpChips('rpBy',RP_STAFF,[me],true);
+  rpChips('rpTags',RP_TAGS,m.해당||[]);
+  rpDays={};(m.작업일||[]).forEach(x=>{rpDays[x.날짜]={who:[...(x.작업자||[])],sea:!!x.시운전,hol:!!x.휴일};});
+  const first=Object.keys(rpDays).sort()[0]||d.날짜||localDateStr();
+  rpMonth=/^\d{4}-\d{2}/.test(first)?first.slice(0,7):localDateStr().slice(0,7);
+  drawCal();drawDays();
+  rpEl('rp_memo').value=m.메모||'';
+  const k=rpEl('rpKinds');k.replaceChildren();
+  RP_KINDS.forEach(v=>{
+    const l=document.createElement('label'),i=document.createElement('input');
+    i.type='file';i.accept='image/*';i.multiple=true;i.style.cssText='position:absolute;opacity:0;width:1px;height:1px';
+    i.onchange=()=>{const f=[...i.files];i.value='';uploadReport(v,f);};
+    l.append('+ '+v,i);k.appendChild(l);
+  });
+  openSheet('reportOverlay','reportSheet');
+  await loadPhotos();
+}
+// 작업일: 달력에서 하루씩 선택, 날짜별 작업자·시운전·휴일
+let rpDays={}, rpMonth='';
+const RP_DOW=['일','월','화','수','목','금','토'];
+const rpDow=ds=>{const [y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).getDay();};
+// 공휴일: 날짜 고정분은 매년 적용, 음력 명절·대체공휴일·선거일은 해마다 추가
+const RP_FIXED={'01-01':'신정','03-01':'삼일절','05-01':'노동절','05-05':'어린이날','06-06':'현충일','07-17':'제헌절','08-15':'광복절','10-03':'개천절','10-09':'한글날','12-25':'성탄절'};
+const RP_HOL={
+'2026-02-16':'설날','2026-02-17':'설날','2026-02-18':'설날','2026-03-02':'대체공휴일','2026-05-24':'부처님오신날','2026-05-25':'대체공휴일','2026-06-03':'지방선거','2026-08-17':'대체공휴일','2026-09-24':'추석','2026-09-25':'추석','2026-09-26':'추석','2026-10-05':'대체공휴일',
+'2027-02-06':'설날','2027-02-07':'설날','2027-02-08':'설날','2027-02-09':'대체공휴일','2027-05-03':'대체공휴일','2027-05-13':'부처님오신날','2027-07-19':'대체공휴일','2027-08-16':'대체공휴일','2027-09-14':'추석','2027-09-15':'추석','2027-09-16':'추석','2027-10-04':'대체공휴일','2027-10-11':'대체공휴일','2027-12-27':'대체공휴일'};
+const rpHoliday=ds=>RP_HOL[ds]||RP_FIXED[ds.slice(5)]||'';
+const rpIsOff=ds=>!!rpHoliday(ds)||rpDow(ds)===0||rpDow(ds)===6;
+const rpDayName=ds=>`${+ds.slice(5,7)}월 ${+ds.slice(8)}일 (${RP_DOW[rpDow(ds)]})`;
+function rpMove(n){const [y,m]=rpMonth.split('-').map(Number),t=new Date(y,m-1+n,1);rpMonth=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}`;drawCal();}
+function drawCal(){
+  const [y,m]=rpMonth.split('-').map(Number),box=rpEl('rpCal');box.replaceChildren();
+  const h=document.createElement('div');h.className='cal-head';
+  const nav=(t,n,l)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.setAttribute('aria-label',l);b.onclick=()=>rpMove(n);return b;};
+  const ti=document.createElement('span');ti.className='cal-title';ti.textContent=`${y}년 ${m}월`;
+  h.append(nav('‹',-1,'이전 달'),ti,nav('›',1,'다음 달'));
+  const w=document.createElement('div');w.className='cal-dow-row';
+  RP_DOW.forEach((t,i)=>{const e=document.createElement('div');e.className='cal-dow'+(i===0?' sun':i===6?' sat':'');e.textContent=t;w.appendChild(e);});
+  const g=document.createElement('div');g.className='cal-grid';
+  for(let i=0;i<new Date(y,m-1,1).getDay();i++){const e=document.createElement('div');e.className='cal-cell empty';g.appendChild(e);}
+  for(let i=1;i<=new Date(y,m,0).getDate();i++){
+    const ds=`${rpMonth}-${String(i).padStart(2,'0')}`,b=document.createElement('button');
+    b.type='button';b.className='cal-cell'+(rpDays[ds]?' selected':'');b.textContent=i;b.setAttribute('aria-pressed',!!rpDays[ds]);
+    if(rpIsOff(ds)&&!rpDays[ds]) b.style.color='#c62828';if(rpHoliday(ds)){b.title=rpHoliday(ds);b.setAttribute('aria-label',`${i}일 ${rpHoliday(ds)}`);}
+    b.onclick=()=>toggleDay(ds);g.appendChild(b);
+  }
+  box.append(h,w,g);
+}
+function toggleDay(ds){
+  if(rpDays[ds]) delete rpDays[ds];
+  else{
+    const keys=Object.keys(rpDays).sort(),prev=keys.filter(k=>k<ds).pop()||keys[0];
+    rpDays[ds]={who:prev?[...rpDays[prev].who]:[],sea:false,hol:rpIsOff(ds)};
+  }
+  drawCal();drawDays();
+}
+function drawDays(){
+  const box=rpEl('rpDays');box.replaceChildren();
+  Object.keys(rpDays).sort().forEach(ds=>{
+    const v=rpDays[ds],r=document.createElement('div'),t=document.createElement('b'),n=document.createElement('span'),g=document.createElement('div');
+    r.className='rp-day';g.className='check-grid';t.textContent=rpDayName(ds)+(rpHoliday(ds)?' '+rpHoliday(ds):'');if(rpIsOff(ds)) t.style.color='#c62828';n.className='n';
+    const cnt=()=>{n.textContent=v.who.length?`${v.who.length}명`:'작업자를 눌러주세요';};cnt();
+    const chip=(label,get,flip)=>{const b=document.createElement('button');b.type='button';b.textContent=label;
+      const paint=()=>{b.className='check-chip'+(get()?' active':'');b.setAttribute('aria-pressed',get());};paint();
+      b.onclick=()=>{flip();paint();cnt();};g.appendChild(b);};
+    RP_STAFF.forEach(p=>chip(p,()=>v.who.includes(p),()=>{v.who=v.who.includes(p)?v.who.filter(x=>x!==p):RP_STAFF.filter(x=>x===p||v.who.includes(x));}));
+    chip('시운전',()=>v.sea,()=>{v.sea=!v.sea;});chip('휴일',()=>v.hol,()=>{v.hol=!v.hol;});
+    r.append(t,n,g);box.appendChild(r);
+  });
+}
+function closeReport(){closeSheet('reportOverlay','reportSheet');}
+function rpFreeUrls(){rpPhotos.forEach(p=>URL.revokeObjectURL(p.url));rpPhotos=[];}
+async function loadPhotos(){
+  const cur=rpCur;rpFreeUrls();rpEl('rpPics').replaceChildren();
+  if(!(reportMap[rpKey(cur)]?.사진수>0)){rpStatus('아직 올린 사진이 없습니다');return;}
+  rpStatus('사진 불러오는 중...');
+  try{
+    const snap=await getDocs(query(collection(db,'report_photos'),where('rid','==',rpKey(cur))));
+    if(rpCur!==cur)return;
+    rpPhotos=snap.docs.map(x=>{const p=x.data();const bytes=p.img.toUint8Array();
+      return {id:x.id,kind:p.kind,by:p.by,at:p.at,bytes,url:URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}))};
+    }).sort((a,b)=>(a.at||'').localeCompare(b.at||''));
+    drawPhotos();
+  }catch(e){rpStatus('사진을 불러오지 못했습니다');}
+}
+function drawPhotos(){
+  const g=rpEl('rpPics');g.replaceChildren();
+  rpPhotos.forEach(p=>{
+    const w=document.createElement('div'),im=document.createElement('img'),c=document.createElement('div'),x=document.createElement('button');
+    w.className='rp-pic';im.src=p.url;im.alt=p.kind+' 사진';im.onclick=()=>window.open(p.url,'_blank');
+    c.textContent=p.kind+(p.by?' · '+p.by:'');x.textContent='✕';x.setAttribute('aria-label',p.kind+' 사진 삭제');x.onclick=()=>removePhoto(p);
+    w.append(im,c,x);g.appendChild(w);
+  });
+  rpStatus(rpPhotos.length?`사진 ${rpPhotos.length}장`:'아직 올린 사진이 없습니다');
+}
+// 글씨가 읽히도록 긴 변 2000px 기준으로 줄이고 500KB 이하로 맞춤
+async function shrinkPhoto(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const im=new Image();im.src=url;await im.decode();
+    let side=2000,blob=null;
+    for(let n=0;n<4;n++){
+      const r=Math.min(1,side/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+      c.width=Math.round(im.naturalWidth*r);c.height=Math.round(im.naturalHeight*r);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      for(const q of [.8,.7,.6]){
+        blob=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));
+        if(blob&&blob.size<=500000) return new Uint8Array(await blob.arrayBuffer());
+      }
+      side=Math.round(side*.85);
+    }
+    if(!blob||blob.size>1000000) throw new Error('사진이 너무 큽니다');
+    return new Uint8Array(await blob.arrayBuffer());
+  }finally{URL.revokeObjectURL(url);}
+}
+const rpBase=()=>({선명:rpCur.선명||'',선사:rpCur.선사||'',updatedAt:new Date().toISOString()});
+async function uploadReport(kind,files){
+  if(!files.length||rpBusy)return;
+  const by=rpPicked('rpBy')[0];
+  if(!by){alert('올리는 사람을 먼저 눌러주세요.');return;}
+  if(!navigator.onLine){alert('인터넷이 끊겨 있습니다. 연결된 다음 올려주세요.');return;}
+  rpBusy=true;const cur=rpCur,rid=rpKey(cur);let done=0;
+  try{
+    for(const f of files){
+      rpStatus(`${kind} 올리는 중 ${done+1} / ${files.length}`);
+      let bytes;
+      try{bytes=await shrinkPhoto(f);}catch(e){alert(`"${f.name}" 사진을 읽지 못했습니다. 다시 찍어서 올려주세요.`);continue;}
+      await addDoc(collection(db,'report_photos'),{rid,kind,by,at:new Date().toISOString(),img:Bytes.fromUint8Array(bytes)});
+      await setDoc(doc(db,'reports',rid),{선명:cur.선명||'',선사:cur.선사||'',updatedAt:new Date().toISOString(),사진수:increment(1)},{merge:true});
+      done++;
+    }
+    if(done) showToast(`✅ ${kind} ${done}장 올렸습니다`);
+  }catch(e){rpFail(e);}
+  rpBusy=false;
+  if(rpCur===cur) await loadPhotos();
+}
+async function removePhoto(p){
+  if(!confirm(`${p.kind} 사진을 지울까요?`))return;
+  try{
+    await deleteDoc(doc(db,'report_photos',p.id));
+    await setDoc(doc(db,'reports',rpKey(rpCur)),{사진수:increment(-1)},{merge:true});
+    URL.revokeObjectURL(p.url);rpPhotos=rpPhotos.filter(x=>x!==p);drawPhotos();
+  }catch(e){rpFail(e);}
+}
+function rpForm(){return {작업일:Object.keys(rpDays).sort().map(k=>({날짜:k,작업자:[...rpDays[k].who],시운전:rpDays[k].sea,휴일:rpDays[k].hol})),해당:rpPicked('rpTags'),메모:rpEl('rp_memo').value.trim()};}
+async function saveReport(){
+  const f=rpForm();
+  if(!f.작업일.length){alert('작업한 날을 달력에서 눌러주세요.');return;}
+  const none=f.작업일.filter(x=>!x.작업자.length);
+  if(none.length){alert(`${none.map(x=>rpDayName(x.날짜)).join(', ')} 작업자를 눌러주세요.`);return;}
+  if(!navigator.onLine){alert('인터넷이 끊겨 있습니다. 연결된 다음 저장해주세요.');return;}
+  const b=rpEl('rpSave');b.disabled=true;b.textContent='저장 중...';
+  try{await setDoc(doc(db,'reports',rpKey(rpCur)),{...rpBase(),...f},{merge:true});showToast('✅ 작업 내용 저장됐습니다');}
+  catch(e){rpFail(e);}
+  b.disabled=false;b.textContent='💾 작업 내용 저장';
+}
+const rpSafe=t=>String(t||'').replace(/[\\/:*?"<>|]/g,'').trim();
+async function downloadReport(){
+  if(!window.JSZip){alert('잠시 후 다시 눌러주세요.');return;}
+  if(rpBusy){alert('사진을 올리는 중입니다.');return;}
+  await loadPhotos();
+  const want=reportMap[rpKey(rpCur)]?.사진수||0;
+  if(rpPhotos.length<want&&!confirm(`사진 ${want}장 중 ${rpPhotos.length}장만 불러왔습니다. 그래도 받을까요?`))return;
+  const d=rpCur,f=rpForm(),vm=getVesselMaster(d.선명)||{},z=new JSZip();
+  const L=[['선명',d.선명],['선사',d.선사||vm.선사],['IMO',vm.imo||d.imo],['조선소/장소',d.장소],['메인엔진',vm.메인엔진||d.메인엔진],['메인GOV',vm.메인GOV||d.메인GOV],['메인작업',d.메인작업],['발전기',vm.발전기||d.발전기],['발전기GOV',vm.발전기GOV||d.발전기GOV],['발전기작업',d.발전기작업],['작업일',f.작업일.length?`${f.작업일.length}일`:''],...f.작업일.map(x=>[`  ${x.날짜}(${RP_DOW[rpDow(x.날짜)]})`,`${x.작업자.length}명 ${x.작업자.join(', ')}${x.휴일?' / HOLIDAY':''}${x.시운전?' / SEA TRIAL':''}`]),['POL',f.해당.join(', ')],['메모',f.메모],['일정 비고',d.비고]];
+  z.file('작업메모.txt','\ufeff'+L.map(([k,v])=>`${k}: ${v||''}`).join('\r\n'));
+  rpPhotos.forEach((p,i)=>z.file(`${String(i+1).padStart(2,'0')}_${rpSafe(p.kind)}_${rpSafe(p.by)}.jpg`,p.bytes));
+  const u=URL.createObjectURL(await z.generateAsync({type:'blob'})),a=document.createElement('a');
+  a.href=u;a.download=`${rpSafe(d.선명)} 리포트자료 ${f.작업일.length?f.작업일[f.작업일.length-1].날짜:(d.날짜||localDateStr())}.zip`;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),60000);
+  showToast(`⬇ 사진 ${rpPhotos.length}장 내려받았습니다`);
+}
+async function clearReport(){
+  if(rpBusy)return;
+  if(!confirm(`${rpCur.선명}에 올린 사진과 작업 내용을 모두 지울까요?\nPC로 먼저 내려받으셨는지 확인하세요. 되돌릴 수 없습니다.`))return;
+  try{
+    const rid=rpKey(rpCur),snap=await getDocs(query(collection(db,'report_photos'),where('rid','==',rid)));
+    for(const x of snap.docs) await deleteDoc(doc(db,'report_photos',x.id));
+    await deleteDoc(doc(db,'reports',rid));
+    rpFreeUrls();closeReport();showToast('🗑 리포트 자료를 지웠습니다');
+  }catch(e){rpFail(e);}
+}
+Object.assign(window,{openReport,closeReport,saveReport,downloadReport,clearReport});
 
 init();
 </script>
