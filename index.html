@@ -437,7 +437,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
 <div class="overlay" id="reportOverlay" onclick="closeReport()"></div>
 <div class="bottom-sheet" id="reportSheet">
   <div class="bs-handle"></div>
-  <div class="bs-header"><h2 id="rpTitle">📷 리포트 자료</h2><button class="bs-close" onclick="closeReport()">✕</button></div>
+  <div class="bs-header"><h2 id="rpTitle">📄 리포트 자료</h2><button class="bs-close" onclick="closeReport()">✕</button></div>
   <div class="bs-body">
     <div class="form-group"><label>올리는 사람<span class="req">*</span></label><div class="check-grid" id="rpBy"></div></div>
     <div class="form-divider">공정간 · 명판 사진</div>
@@ -774,7 +774,7 @@ function renderList(){
         <div style="flex:1;min-width:0">${mainSec}${genSec}</div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
           ${ddayBlock}
-          <button class="rp-btn" onclick="openReport(${start+i})" aria-label="리포트"><span>📷</span><span>리포트</span></button>
+          <button class="rp-btn" onclick="openReport(${start+i})" aria-label="리포트"><span>📄</span><span>리포트</span></button>
         </div>
       </div>
       ${noteBox}
@@ -1624,7 +1624,7 @@ const rpPicked=id=>[...rpEl(id).querySelectorAll('.active')].map(b=>b.textConten
 async function openReport(idx){
   const d=filtered[idx];if(!d)return;
   rpCur=d;const m=reportMap[rpKey(d)]||{};
-  rpEl('rpTitle').textContent='📷 '+(d.선명||'리포트 자료');
+  rpEl('rpTitle').textContent='📄 '+(d.선명||'리포트 자료');
   let me='';try{me=localStorage.getItem('rpBy')||'';}catch(e){}
   rpChips('rpBy',RP_STAFF,[me],true);
   rpChips('rpTags',RP_TAGS,m.해당||[]);
@@ -1803,7 +1803,7 @@ const rpIsPhone=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 if(!rpIsPhone) rpEl('rpMake').style.display='block';
 function reportPrompt(){
   const d=rpCur,m=reportMap[rpKey(d)]||{},days=(m.작업일||[]).map(x=>x.날짜);
-  return `${d.선명} 리포트 써줘.\n입항일 ${d.날짜||'-'} 건이고, 작업일은 ${days.length?days.join(', '):'어플에 없음'}.\n공정간 사진과 작업일, 메모는 작업스케줄 어플의 📷 리포트 버튼 안에서 읽고, 작업사진은 내 PC 바탕화면 작업 폴더에서 찾아줘.`;
+  return `${d.선명} 리포트 써줘.\n입항일 ${d.날짜||'-'} 건이고, 작업일은 ${days.length?days.join(', '):'어플에 없음'}.\n공정간 사진과 작업일, 메모는 작업스케줄 어플의 📄 리포트 버튼 안에서 읽고, 작업사진은 내 PC 바탕화면 작업 폴더에서 찾아줘.`;
 }
 function makeReport(){
   if(rpBusy){alert('사진을 올리는 중입니다.');return;}
