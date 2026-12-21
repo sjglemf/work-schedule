@@ -440,7 +440,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
   <div class="bs-header"><h2 id="rpTitle">📷 리포트 자료</h2><button class="bs-close" onclick="closeReport()">✕</button></div>
   <div class="bs-body">
     <div class="form-group"><label>올리는 사람<span class="req">*</span></label><div class="check-grid" id="rpBy"></div></div>
-    <div class="form-divider">검사표 · 명판 사진</div>
+    <div class="form-divider">공정간 · 명판 사진</div>
     <div class="rp-kind" id="rpKinds"></div>
     <div id="rpStatus" aria-live="polite" style="font-size:13px;color:#5e5e63;margin-bottom:8px"></div>
     <div class="rp-grid" id="rpPics"></div>
@@ -1590,7 +1590,7 @@ window.calSelectDate=calSelectDate;
 
 // ===== 리포트 자료 =====
 const RP_STAFF=['김성래','김동인','김원주','윤대성'];
-const RP_KINDS=['가바나','펌프','노즐','명판','기타'];
+const RP_KINDS=['가바나','펌프','노즐','뉴메틱','명판','기타'];
 const RP_TAGS=['POL작업'];
 let reportMap={}, rpCur=null, rpPhotos=[], rpBusy=false;
 const rpEl=id=>document.getElementById(id);
@@ -1803,12 +1803,12 @@ const rpIsPhone=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 if(!rpIsPhone) rpEl('rpMake').style.display='block';
 function reportPrompt(){
   const d=rpCur,m=reportMap[rpKey(d)]||{},days=(m.작업일||[]).map(x=>x.날짜);
-  return `${d.선명} 리포트 써줘.\n입항일 ${d.날짜||'-'} 건이고, 작업일은 ${days.length?days.join(', '):'어플에 없음'}.\n검사표와 작업일, 메모는 작업스케줄 어플의 📷 리포트 버튼 안에서 읽고, 작업사진은 내 PC 바탕화면 작업 폴더에서 찾아줘.`;
+  return `${d.선명} 리포트 써줘.\n입항일 ${d.날짜||'-'} 건이고, 작업일은 ${days.length?days.join(', '):'어플에 없음'}.\n공정간 사진과 작업일, 메모는 작업스케줄 어플의 📷 리포트 버튼 안에서 읽고, 작업사진은 내 PC 바탕화면 작업 폴더에서 찾아줘.`;
 }
 function makeReport(){
   if(rpBusy){alert('사진을 올리는 중입니다.');return;}
   const m=reportMap[rpKey(rpCur)]||{},miss=[];
-  if(!(m.사진수>0)) miss.push('검사표 사진');
+  if(!(m.사진수>0)) miss.push('공정간 사진');
   if(!(m.작업일||[]).length) miss.push('작업한 날');
   if(miss.length&&!confirm(`저장된 ${miss.join(', ')}이 없습니다. 그래도 만들까요?`))return;
   location.href='claude://claude.ai/new?q='+encodeURIComponent(reportPrompt());
