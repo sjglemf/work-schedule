@@ -439,6 +439,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
   <div class="bs-handle"></div>
   <div class="bs-header"><h2 id="rpTitle">📷 리포트 자료</h2><button class="bs-close" onclick="closeReport()">✕</button></div>
   <div class="bs-body">
+    <button id="rpMake" onclick="makeReport()" style="display:none;width:100%;background:#1c1c1e;border:none;border-radius:14px;padding:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer;margin-bottom:18px">📄 리포트 만들기</button>
     <div class="form-group"><label>올리는 사람<span class="req">*</span></label><div class="check-grid" id="rpBy"></div></div>
     <div class="form-divider">검사표 · 명판 사진</div>
     <div class="rp-kind" id="rpKinds"></div>
@@ -449,7 +450,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
     <div id="rpDays"></div>
     <div class="form-group"><label>POL에서 작업했으면 눌러주세요</label><div class="check-grid" id="rpTags"></div></div>
     <div class="form-group"><label for="rp_memo">메모</label><textarea class="form-input" id="rp_memo" rows="4" placeholder="부품, 특이사항을 적어주세요. 수리한 건 수리라고 적어주세요."></textarea></div>
-    <button id="rpMake" onclick="makeReport()" style="display:none;width:100%;background:#1c1c1e;border:none;border-radius:14px;padding:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer;margin-bottom:10px">📄 리포트 만들기</button>
     <button id="rpZip" onclick="downloadReport()" style="width:100%;background:#fff;border:1.5px solid #0a6fd6;border-radius:14px;padding:14px;font-size:16px;font-weight:700;color:#0a6fd6;cursor:pointer;margin-bottom:10px">⬇ PC로 한 번에 내려받기</button>
     <button onclick="clearReport()" style="width:100%;background:none;border:none;padding:12px;font-size:14px;font-weight:600;color:#c62828;cursor:pointer">리포트 끝남 · 올린 자료 지우기</button>
   </div>
