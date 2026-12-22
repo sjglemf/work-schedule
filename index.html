@@ -9,6 +9,7 @@
 <meta http-equiv="Expires" content="0">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0E1F33">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="DAUTECH">
@@ -218,6 +219,71 @@ body{background:#F4F2EE}
 .bnav .add{width:50px;height:50px;min-width:50px;border-radius:50%;background:#C9A86A;color:#0E1F33;font-size:28px;margin-top:-26px;border:3px solid #F4F2EE;font-weight:600}
 .toast{background:#0E1F33}
 .search-bar{top:72px}
+.side-btns{display:flex;flex-direction:column;gap:5px;align-self:stretch}
+.side-btns .rp-btn,.mt-btn{flex:1;min-height:38px;min-width:76px;flex-direction:row;gap:3px;font-size:12px;font-weight:700;border-radius:9px;padding:4px 8px;white-space:nowrap;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
+.mt-btn{background:#F6EEDD;border:1px solid #C9A86A;color:#8A6D35}
+@media (prefers-color-scheme: dark){
+ body{background:#0B1119;color:#E8EDF2}
+ .search-bar,.info-bar,.pager{background:#0B1119}
+ .search-inner{background:#17212D;border-color:#26364A}
+ .search-inner input{color:#E8EDF2}
+ .sum-wrap{background:linear-gradient(#0E1F33 50%,transparent 50%)}
+ .sum-board{background:#17212D;border-color:#26364A;box-shadow:none}
+ .sum-tile{border-left-color:#26364A}.sum-tile b{color:#E8EDF2}.sum-tile span{color:#8FA3B8}
+ .sum-tile.red b{color:#FF8A7A}.sum-tile.gold b{color:#C9A86A}
+ .ship-group{background:#17212D;border-color:#26364A}
+ .job{background:#17212D;border-top-color:#26364A}
+ .job.done{border-left-color:#5E7389}.job.off{border-left-color:#3A4A5C}
+ .job .ship-name{color:#F2F4F7!important}
+ .eng-model{color:#E8EDF2}.eng-label{color:#8FA3B8}
+ .eng-gov{background:#24344A;color:#C9D3DE}
+ .eng-work{background:#C9A86A;color:#0E1F33}
+ .b-imo{background:#24344A;color:#C9D3DE}
+ .b-inland{background:#1B2E4A;color:#8EB8F0}.b-overseas{background:#3A2616;color:#F0B27A}
+ .tag{filter:none}
+ .t-place{background:#2C2140;color:#C9A9F0}.t-overseas,.t-haga{background:#3A2A16;color:#F0C27A}
+ .t-depart,.t-arrive{background:#16304A;color:#8EC5F0}
+ .note-box{background:#2A2314;border-color:#4A3D1E}.note-box .note-text{color:#F0D08A}
+ .s-예정{background:#24344A!important;color:#E8EDF2!important}.s-완료{background:#2E2617!important;color:#C9A86A!important}
+ #noticeBar{background:#2A2314!important;color:#F0D08A!important;animation:none!important}
+ [style*="background:#fff3e0"]{background:#3A2616!important;color:#F0B27A!important}
+ [style*="background:#e8f5e9"]{background:#16301F!important;color:#8FD9A8!important}
+ [style*="background:#fce4ec"]{background:#3A1C22!important;color:#F08A9A!important}
+ .s-연기{background:#3A2616;color:#F0B27A}.s-캔슬{background:#3A1C22;color:#F08A9A}
+ .rp-btn{background:transparent!important;border-color:#C9A86A!important;color:#C9A86A!important}
+ .mt-btn{background:#2E2617;border-color:#8A6D35;color:#E3C88F}
+ .prog{background:#26364A}.prog-t{color:#8FA3B8}
+ .pg-btn{background:#17212D;color:#E8EDF2;border-color:#26364A}.pg-btn:disabled{color:#3A4A5C}
+ .pg-info,.info-bar span{color:#8FA3B8}
+ .sort-select,#viewToggleBtn{color:#E8EDF2!important;background:transparent}
+ .bnav{border-top:0.5px solid #26364A}.bnav .add{border-color:#0B1119}
+ .bottom-sheet{background:#17212D;color:#E8EDF2}
+ .bs-header{border-bottom-color:#26364A}.bs-footer{border-top-color:#26364A}.bs-handle{background:#3A4A5C}
+ .form-group label{color:#C9D3DE}.form-divider{color:#8FA3B8;border-bottom-color:#26364A}
+ .form-input,.form-select{background:#0F1822;color:#E8EDF2}
+ .form-input:focus{background:#1B2A3C}
+ .btn-reset{background:#24344A;color:#E8EDF2}
+ .btn-primary,.btn-blue,.btn-green{background:#C9A86A;color:#0E1F33}
+ .chip,.check-chip{background:#24344A;color:#C9D3DE}
+ .chip.active,.check-chip.active{background:#C9A86A;color:#0E1F33;border-color:#C9A86A}
+ .vessel-item{background:#17212D;border-color:#26364A}.vessel-item:active{background:#1F2B3A}
+ .vessel-name{color:#E8EDF2}.vessel-sub{color:#8FA3B8}
+ .rp-pic{background:#0F1822}.rp-kind label{background:#24344A;color:#E3C88F}
+ .rp-day{border-top-color:#26364A}.rp-day .n{color:#8FA3B8}
+ .rp-miss,.rp-adv{background:#2A2314;border-color:#4A3D1E;color:#F0D08A}
+ .lock{background:#17212D;color:#E8EDF2}.lock p{color:#8FA3B8}.lock .no{background:#24344A;color:#E8EDF2}.lock .ok{background:#C9A86A;color:#0E1F33}
+ .cal-wrap{background:#17212D;border-color:#26364A}.cal-title{color:#E8EDF2}
+ .cal-cell{background:#0F1822;color:#C9D3DE}.cal-cell.selected{background:#C9A86A;color:#0E1F33}
+ .cal-head button{color:#C9A86A}
+ .cal-day-card{background:#17212D;border-color:#26364A}
+ .empty{color:#8FA3B8}
+ [style*="background:#fff;"],[style$="background:#fff"],[style*="background:#f2f2f7"],[style*="background:#f5f5f7"],[style*="background:#f7f7f9"],[style*="background:#e5e5ea"]{background:#1F2B3A!important}
+ [style*="color:#1c1c1e"],[style*="color:#3c3c43"]{color:#E8EDF2!important}
+ [style*="color:#8e8e93"],[style*="color:#5e5e63"],[style*="color:#c7c7cc"]{color:#8FA3B8!important}
+ [style*="color:#0a84ff"],[style*="color:#0a6fd6"],[style*="color:#0a5db5"]{color:#E3C88F!important}
+ [style*="border:1px solid #e5e5ea"],[style*="border-top:1px solid #e5e5ea"],[style*="border-bottom:1px solid #e5e5ea"]{border-color:#26364A!important}
+ input,select,textarea{color-scheme:dark}
+}
 .s-예정{background:#E8EDF2;color:#0E1F33}
 .s-완료{background:#F6EEDD;color:#8A6D35}
 .status-badge{font-size:15px;padding:7px 13px}
@@ -855,7 +921,10 @@ function renderList(){
         <div style="flex:1;min-width:0">${mainSec}${genSec}</div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
           ${ddayBlock}
-          <button class="rp-btn" onclick="openReport(${start+i})" aria-label="리포트"><span>📄</span><span>리포트</span></button>
+          <div class="side-btns">
+            <button class="mt-btn" onclick="openMTIdx(${start+i})" aria-label="마린트래픽에서 배 위치 보기">📍 위치</button>
+            <button class="rp-btn" onclick="openReport(${start+i})" aria-label="리포트">📄 리포트</button>
+          </div>
         </div>
       </div>
       ${progBar(d)}
@@ -891,6 +960,9 @@ function navCal(){
 }
 window.navHome=navHome;window.navCal=navCal;
 (()=>{const t=new Date();const el=document.getElementById('hdrDate');if(el)el.textContent=`${t.getMonth()+1}월 ${t.getDate()}일 (${'일월화수목금토'[t.getDay()]})`;})();
+
+function openMTIdx(idx){const d=filtered[idx];if(!d)return;const vm=getVesselMaster(d.선명);openMarineTraffic(vm?.imo||d.imo||'',d.선명||'');}
+window.openMTIdx=openMTIdx;
 
 function goPage(dir){page+=dir;renderList();}
 
