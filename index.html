@@ -909,6 +909,8 @@ function renderList(){
           </div>
         </div>
       </div>
+      <div style="display:flex;align-items:flex-start;gap:8px">
+      <div style="flex:1;min-width:0">
       <div style="display:flex;align-items:center;gap:5px;margin-top:4px;flex-wrap:wrap">
         ${arriveTag}${hagaTag}${departTag}
       </div>
@@ -918,9 +920,9 @@ function renderList(){
         ${soon==='하가'||soon==='출항'?`<span class="tag" style="background:#fff7ed;color:#c2410c;font-weight:600">${soon==='하가'?'📋 하가':'🚢 출항'} 임박</span>`:''}
         ${overseasTag}${청구Tag}
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px">
-        <div style="flex:1;min-width:0">${mainSec}${genSec}</div>
-        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+      <div style="margin-top:6px">${mainSec}${genSec}</div>
+      </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;margin-top:4px">
           <div class="side-btns">
             ${ddayBlock}
             <button class="mt-btn" onclick="openMTIdx(${start+i})" aria-label="마린트래픽에서 배 위치 보기">📍 배위치</button>
