@@ -8,7 +8,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1c1c1e">
+<meta name="theme-color" content="#0E1F33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="DAUTECH">
@@ -175,6 +175,52 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
 .cal-day-list{margin-top:12px;max-width:420px;margin-left:auto;margin-right:auto}
 .cal-day-title{font-size:14px;font-weight:700;margin-bottom:8px;padding:0 2px}
 .cal-day-card{background:#fff;border:1px solid #e5e5ea;border-radius:10px;padding:10px 12px;margin-bottom:6px}
+
+/* ===== 고급 디자인 (남색·금색) ===== */
+body{background:#F4F2EE}
+.hdr{background:#0E1F33;padding:12px 16px 10px;box-shadow:none}
+.hdr .brand{flex:1;cursor:pointer;line-height:1.2}
+.hdr .brand small{display:block;font-size:11px;letter-spacing:2px;color:#C9A86A;font-weight:600}
+.hdr .brand b{display:block;font-size:18px;font-weight:600;color:#fff}
+.hdr .brand i{display:block;font-style:normal;font-size:12px;color:#8FA3B8;margin-top:1px}
+.hdr-btn{background:rgba(255,255,255,.1)}
+.badge{background:#C9A86A;color:#0E1F33}
+.sum-wrap{background:linear-gradient(#0E1F33 50%,transparent 50%);padding:4px 12px 0}
+.sum-board{background:#fff;border:0.5px solid #E3DED4;border-radius:16px;padding:12px 4px;display:flex;align-items:center;box-shadow:0 4px 14px rgba(14,31,51,.08)}
+.sum-tile{flex:1;text-align:center;cursor:pointer;border-left:0.5px solid #EEEAE2;padding:2px 0}
+.sum-tile:first-child{border-left:none}
+.sum-tile b{display:block;font-size:22px;font-weight:600;color:#0E1F33;line-height:1.2}
+.sum-tile span{font-size:11px;color:#7A7468}
+.sum-tile.red b{color:#A33B2B}.sum-tile.gold b{color:#8A6D35}
+.search-bar,.info-bar{background:#F4F2EE;border-bottom:none}
+.search-inner{background:#fff;border:0.5px solid #E3DED4}
+.list{padding:0 12px 150px}
+.ship-group{border-radius:14px;overflow:hidden;border:0.5px solid #E3DED4;background:#fff}
+.job{background:#fff;border-left:3px solid #C9A86A;padding:11px 12px;border-top:0.5px solid #EEEAE2}
+.ship-group .job:first-child{border-top:none}
+.job.done{border-left-color:#8FA3B8}.job.off{border-left-color:#C8C1B3}
+.job .ship-name{color:#0E1F33!important;letter-spacing:.2px}
+.prog{height:5px;background:#EEEAE2;border-radius:3px;margin-top:8px;overflow:hidden}
+.prog>div{height:100%;background:#C9A86A}
+.prog-t{display:flex;justify-content:space-between;font-size:11px;color:#7A7468;margin-top:4px}
+.rp-btn{border-color:#0E1F33!important;color:#0E1F33!important}
+.eng-work{background:#0E1F33;color:#fff}
+.chip.active,.check-chip.active{background:#0E1F33;color:#C9A86A;border-color:#0E1F33}
+.btn-primary,.btn-blue{background:#0E1F33}
+.btn-green{background:#0E1F33;color:#fff}
+.sort-select,#viewToggleBtn{color:#0E1F33!important}
+.pager{bottom:calc(60px + env(safe-area-inset-bottom));background:#F4F2EE;border-top:none}
+.pg-btn{background:#fff;color:#0E1F33;border:0.5px solid #E3DED4}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:350;background:#0E1F33;display:flex;justify-content:space-around;align-items:center;padding:6px 0 calc(8px + env(safe-area-inset-bottom))}
+.bnav button{background:none;border:none;color:#8FA3B8;font-size:11px;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:56px;min-height:44px;justify-content:center;cursor:pointer}
+.bnav button .ic{font-size:19px;line-height:1}
+.bnav button.on{color:#C9A86A}
+.bnav .add{width:50px;height:50px;min-width:50px;border-radius:50%;background:#C9A86A;color:#0E1F33;font-size:28px;margin-top:-26px;border:3px solid #F4F2EE;font-weight:600}
+.toast{background:#0E1F33}
+.search-bar{top:72px}
+.s-예정{background:#E8EDF2;color:#0E1F33}
+.s-완료{background:#F6EEDD;color:#8A6D35}
+.status-badge{font-size:15px;padding:7px 13px}
 </style>
 <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.7.2/kakao.min.js" integrity="sha384-TiCUE00h649CAMonG018J2ujOgDKW/kVWlChEuu4jK2vxfAAD0eZxzCKakxg55G4" crossorigin="anonymous"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
@@ -182,13 +228,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
 <body>
 
 <div class="hdr">
-  <span style="font-size:20px;cursor:pointer" onclick="location.reload()">⚙️</span>
-  <h1 style="cursor:pointer" onclick="location.reload()"><span style="white-space:nowrap">DAU</span> <span style="white-space:nowrap">TECH</span></h1>
+  <div class="brand" onclick="location.reload()"><small>DAUTECH</small><b>작업 스케줄</b><i id="hdrDate"></i></div>
   <div class="sync-dot loading" id="syncDot"></div>
   <div class="badge" id="totalBadge">-</div>
-  <button class="hdr-btn" onclick="location.href='help.html?v='+Date.now()">❓</button>
-  <button class="hdr-btn" onclick="openVesselList()">🚢 선박</button>
-  <button class="hdr-btn green" onclick="openAddModal()">+ 추가</button>
+  <button class="hdr-btn" onclick="kakaoShareWeekly()" title="이번주 일정 카톡 공유" aria-label="카톡 공유">💬</button>
+  <button class="hdr-btn" onclick="location.href='help.html?v='+Date.now()" aria-label="도움말">❓</button>
 </div>
 
 <div id="weeklySummary"></div>
@@ -229,6 +273,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
 </div>
 
 <div id="calendarView" style="display:none;padding:0 14px 20px"></div>
+
+<nav class="bnav" aria-label="메뉴">
+  <button class="on" id="navHome" onclick="navHome()"><span class="ic">🏠</span>홈</button>
+  <button id="navCal" onclick="navCal()"><span class="ic">📅</span>달력</button>
+  <button class="add" onclick="openAddModal()" aria-label="작업 추가">+</button>
+  <button onclick="openVesselList()"><span class="ic">🚢</span>선박</button>
+  <button onclick="widgetFilterCheonggu()"><span class="ic">💰</span>청구</button>
+</nav>
 
 <div class="pager" id="pager" style="display:none">
   <button class="pg-btn" id="prevBtn" onclick="goPage(-1)" disabled>◀ 이전</button>
@@ -773,16 +825,16 @@ function renderList(){
     if(d.선명!==prevShip){
       if(prevShip) html+=`</div><div style="height:8px"></div>`;
       const shipCount=filtered.filter(x=>x.선명===d.선명).length;
-      html+=`<div style="border-radius:12px;overflow:hidden;border:1px solid ${col.border}50">`;
+      html+=`<div class="ship-group">`;
       prevShip=d.선명;
     }
-        html+=`<div style="background:${i%2===0?col.bg:col.alt};border-left:4px solid ${col.border};padding:9px 12px;border-top:0.5px solid ${col.border}30">
+        html+=`<div class="job ${d.상태==='완료'?'done':d.상태==='예정'?'':'off'}">
         <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:4px">
         <div style="flex:1;min-width:0">
           <div style="display:flex;align-items:center;gap:5px">
             <span class="ship-name" onclick="openShipModal(${start+i})" style="color:${col.border};font-size:16px;font-weight:700;cursor:pointer">${d.선명||'-'}</span>
           </div>
-          ${구분Badge||imoBadge||(d.선사||vm?.선사)?`<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:3px">${구분Badge}${imoBadge}<span style="font-size:13px;font-weight:600;color:${col.text}">${d.선사||vm?.선사||'-'}</span></div>`:''}
+          ${구분Badge||imoBadge||(d.선사||vm?.선사)?`<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:3px">${구분Badge}${imoBadge}<span style="font-size:13px;font-weight:600;color:#7A7468">${d.선사||vm?.선사||'-'}</span></div>`:''}
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex-shrink:0;margin-left:8px">
           <div style="display:flex;gap:6px;align-items:center">
@@ -806,6 +858,7 @@ function renderList(){
           <button class="rp-btn" onclick="openReport(${start+i})" aria-label="리포트"><span>📄</span><span>리포트</span></button>
         </div>
       </div>
+      ${progBar(d)}
       ${noteBox}
     </div>`;
   });
@@ -817,6 +870,27 @@ function renderList(){
   document.getElementById('prevBtn').disabled=page===1;
   document.getElementById('nextBtn').disabled=page===totalPages;
 }
+
+// 작업 진행 바: 입항~출항 사이 오늘이 며칠째인지
+function progBar(d){
+  if(d.상태!=='예정'||!d.날짜||!d.출항일정||d.출항일정.length<10)return '';
+  const a=new Date(d.날짜+'T00:00:00'),b=new Date(d.출항일정+'T00:00:00'),t=new Date();t.setHours(0,0,0,0);
+  if(isNaN(a)||isNaN(b)||b<a||t<a||t>b)return '';
+  const tot=Math.round((b-a)/864e5)+1,now=Math.round((t-a)/864e5)+1;
+  return `<div class="prog"><div style="width:${Math.round(now/tot*100)}%"></div></div><div class="prog-t"><span>작업 ${now} / ${tot}일</span><span>출항 ${d.출항일정.slice(5)}</span></div>`;
+}
+function navHome(){
+  if(isCalendarMode)toggleCalendarView();
+  document.getElementById('navHome').classList.add('on');document.getElementById('navCal').classList.remove('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function navCal(){
+  if(!isCalendarMode)toggleCalendarView();
+  document.getElementById('navCal').classList.add('on');document.getElementById('navHome').classList.remove('on');
+  window.scrollTo({top:0});
+}
+window.navHome=navHome;window.navCal=navCal;
+(()=>{const t=new Date();const el=document.getElementById('hdrDate');if(el)el.textContent=`${t.getMonth()+1}월 ${t.getDate()}일 (${'일월화수목금토'[t.getDay()]})`;})();
 
 function goPage(dir){page+=dir;renderList();}
 
@@ -1352,37 +1426,14 @@ function renderWeeklySummary(){
     return dd!==null&&dd>7;
   });
   const 청구대기=ALL_DATA.filter(d=>d.상태==='완료'&&d.청구==='청구대기');
-  if(!thisWeek.length&&!다음주.length&&!청구대기.length) return;
   const el=document.getElementById('weeklySummary');
   if(!el)return;
-  el.innerHTML=`
-    <div style="background:#1c1c1e;border-radius:12px;padding:8px 12px;margin:6px 16px;display:flex;gap:8px;overflow-x:auto;align-items:center">
-      ${dday.length?`<div onclick="widgetFilterDday()" style="flex-shrink:0;background:#ff375f;border-radius:8px;padding:6px 12px;cursor:pointer;text-align:center">
-        <div style="font-size:16px;font-weight:800;color:#fff">${dday.length}</div>
-        <div style="font-size:10px;color:rgba(255,255,255,.8)">오늘 D-day</div>
-      </div>`:''}
-      <div onclick="widgetFilterWeekly()" style="flex-shrink:0;background:#30d158;border-radius:8px;padding:6px 12px;cursor:pointer;text-align:center">
-        <div style="font-size:16px;font-weight:800;color:#fff">${thisWeek.length}</div>
-        <div style="font-size:10px;color:rgba(255,255,255,.9)">이번주 예정</div>
-      </div>
-      ${다음주.length?`<div onclick="widgetFilterNextWeek()" style="flex-shrink:0;background:#0a84ff;border-radius:8px;padding:6px 12px;cursor:pointer;text-align:center">
-        <div style="font-size:16px;font-weight:800;color:#fff">${다음주.length}</div>
-        <div style="font-size:10px;color:rgba(255,255,255,.8)">예정</div>
-      </div>`:''}
-      ${청구대기.length?`<div onclick="widgetFilterCheonggu()" style="flex-shrink:0;background:#ff9f0a;border-radius:8px;padding:6px 12px;cursor:pointer;text-align:center">
-        <div style="font-size:16px;font-weight:800;color:#fff">${청구대기.length}</div>
-        <div style="font-size:10px;color:rgba(255,255,255,.8)">청구대기</div>
-      </div>`:''}
-      <div style="flex:1"></div>
-      <button onclick="kakaoShareWeekly()" style="flex-shrink:0;background:#FEE500;border:none;border-radius:50%;width:36px;height:36px;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative" title="이번주 예정 카톡 공유">
-        <svg width="20" height="18" viewBox="0 0 20 18" fill="none">
-          <path d="M10 0C4.477 0 0 3.582 0 8c0 2.823 1.73 5.3 4.33 6.77L3.5 18l4.03-2.13C8.33 16.28 9.16 16.4 10 16.4c5.523 0 10-3.582 10-8S15.523 0 10 0z" fill="#3C1E1E"/>
-          <circle cx="6" cy="8" r="1.5" fill="#FEE500"/>
-          <circle cx="10" cy="8" r="1.5" fill="#FEE500"/>
-          <circle cx="14" cy="8" r="1.5" fill="#FEE500"/>
-        </svg>
-      </button>
-    </div>`;
+  el.innerHTML=`<div class="sum-wrap"><div class="sum-board">
+      <div class="sum-tile red" onclick="widgetFilterDday()"><b>${dday.length}</b><span>오늘 D-day</span></div>
+      <div class="sum-tile" onclick="widgetFilterWeekly()"><b>${thisWeek.length}</b><span>이번주</span></div>
+      <div class="sum-tile" onclick="widgetFilterNextWeek()"><b>${다음주.length}</b><span>그 뒤 예정</span></div>
+      <div class="sum-tile gold" onclick="widgetFilterCheonggu()"><b>${청구대기.length}</b><span>청구대기</span></div>
+    </div></div>`;
 }
 function closeShipModal(){closeSheet('shipOverlay','shipModal');}
 
@@ -1578,6 +1629,7 @@ window.editNotice=editNotice;
 let calYear, calMonth, calSelectedDate=null, isCalendarMode=false;
 function toggleCalendarView(){
   isCalendarMode=!isCalendarMode;
+  document.getElementById('navCal')?.classList.toggle('on',isCalendarMode);document.getElementById('navHome')?.classList.toggle('on',!isCalendarMode);
   const listEl=document.getElementById('list');
   const pagerEl=document.getElementById('pager');
   const calEl=document.getElementById('calendarView');
