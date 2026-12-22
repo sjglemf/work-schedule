@@ -1236,10 +1236,6 @@ function openShipModal(idx){
         style="flex:1;background:#fff;border:1.5px solid #ff3b30;border-radius:14px;padding:14px;font-size:15px;font-weight:700;color:#ff3b30;cursor:pointer">🗑 삭제</button>
     </div>
     ${adviceBox(name)}
-    <div style="background:#fff;border-radius:14px;padding:14px 16px 6px;border:0.5px solid #e5e5ea;margin-bottom:10px">
-      <div style="font-size:13px;font-weight:700;color:#5e5e63;margin-bottom:4px">📋 작업 이력</div>
-      ${buildVesselHistory(name)}
-    </div>
     <button onclick="navigator.clipboard.writeText('${name.replace(/'/g,"\\'")}').then(()=>{this.innerHTML='✅ 복사됐습니다!';setTimeout(()=>{this.innerHTML='📋 선명 클립보드 복사'},2000)})"
       style="background:#fff;border:1.5px solid #e5e5ea;border-radius:14px;padding:14px 16px;font-size:14px;font-weight:600;color:#3c3c43;cursor:pointer;text-align:left;width:100%;margin-bottom:8px">
       📋 선명 클립보드 복사
@@ -1260,6 +1256,10 @@ function openShipModal(idx){
        style="display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid #e5e5ea;border-radius:14px;padding:14px 16px;text-decoration:none;color:#1c1c1e;font-weight:600;font-size:14px;margin-bottom:8px">
       <span>⚓ BPTC 선석현황</span><span style="color:#0a84ff;font-size:12px">감만·신선대 입항시간 →</span>
     </a>
+    <div style="background:#fff;border-radius:14px;padding:14px 16px 6px;border:0.5px solid #e5e5ea;margin:4px 0 10px">
+      <div style="font-size:13px;font-weight:700;color:#5e5e63;margin-bottom:4px">📋 작업 이력</div>
+      ${buildVesselHistory(name)}
+    </div>
   `;
   openSheet('shipOverlay','shipModal');
 }
