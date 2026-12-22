@@ -219,7 +219,8 @@ body{background:#F4F2EE}
 .bnav .add{width:50px;height:50px;min-width:50px;border-radius:50%;background:#C9A86A;color:#0E1F33;font-size:28px;margin-top:-26px;border:3px solid #F4F2EE;font-weight:600}
 .toast{background:#0E1F33}
 .search-bar{top:72px}
-.side-btns{display:flex;flex-direction:column;gap:5px;align-self:stretch}
+.side-btns{display:flex;flex-direction:column;gap:5px;align-self:stretch;align-items:stretch}
+.side-btns>span{justify-content:center;padding:5px 10px!important}
 .side-btns .rp-btn,.mt-btn{flex:1;min-height:38px;min-width:76px;flex-direction:row;gap:3px;font-size:12px;font-weight:700;border-radius:9px;padding:4px 8px;white-space:nowrap;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
 .mt-btn{background:#F6EEDD;border:1px solid #C9A86A;color:#8A6D35}
 @media (prefers-color-scheme: dark){
@@ -920,8 +921,8 @@ function renderList(){
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px">
         <div style="flex:1;min-width:0">${mainSec}${genSec}</div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
-          ${ddayBlock}
           <div class="side-btns">
+            ${ddayBlock}
             <button class="mt-btn" onclick="openMTIdx(${start+i})" aria-label="마린트래픽에서 배 위치 보기">📍 배위치</button>
             <button class="rp-btn" onclick="openReport(${start+i})" aria-label="리포트">📄 리포트</button>
           </div>
