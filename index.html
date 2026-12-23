@@ -346,7 +346,7 @@ body{background:#F4F2EE}
   <button id="navCal" onclick="navCal()"><span class="ic">📅</span>달력</button>
   <button class="add" onclick="openAddModal()" aria-label="작업 추가">+</button>
   <button onclick="openVesselList()"><span class="ic">🚢</span>선박</button>
-  <button onclick="widgetFilterCheonggu()"><span class="ic">💰</span>청구</button>
+  <button id="navBill" onclick="navBill()"><span class="ic">💰</span>청구</button>
 </nav>
 
 <div class="pager" id="pager" style="display:none">
@@ -953,6 +953,10 @@ function progBar(d){
 }
 function navHome(){
   if(isCalendarMode)toggleCalendarView();
+  ['상태','구분','메인GOV','발전기GOV','청구'].forEach(k=>sel[k]&&sel[k].clear());
+  const si=document.getElementById('searchInput');if(si)si.value='';
+  updateFilterLabels();applyFilters();
+  document.getElementById('navBill')?.classList.remove('on');
   document.getElementById('navHome').classList.add('on');document.getElementById('navCal').classList.remove('on');
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -961,7 +965,14 @@ function navCal(){
   document.getElementById('navCal').classList.add('on');document.getElementById('navHome').classList.remove('on');
   window.scrollTo({top:0});
 }
-window.navHome=navHome;window.navCal=navCal;
+function navBill(){
+  if(isCalendarMode)toggleCalendarView();
+  widgetFilterCheonggu();
+  ['navHome','navCal'].forEach(i=>document.getElementById(i)?.classList.remove('on'));
+  document.getElementById('navBill')?.classList.add('on');
+  window.scrollTo({top:0});
+}
+window.navBill=navBill;window.navHome=navHome;window.navCal=navCal;
 (()=>{const t=new Date();const el=document.getElementById('hdrDate');if(el)el.textContent=`${t.getMonth()+1}월 ${t.getDate()}일 (${'일월화수목금토'[t.getDay()]})`;})();
 
 function openMTIdx(idx){const d=filtered[idx];if(!d)return;const vm=getVesselMaster(d.선명);openMarineTraffic(vm?.imo||d.imo||'',d.선명||'');}
