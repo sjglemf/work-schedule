@@ -368,7 +368,7 @@ body{background:#F4F2EE}
   <div class="brand" onclick="location.reload()"><small>DAUTECH</small><b>작업 스케줄</b><i id="hdrDate"></i></div>
   <div class="sync-dot loading" id="syncDot"></div>
   <div class="badge" id="totalBadge">-</div>
-  <button class="hdr-btn" onclick="openCt()" title="감독 연락처" aria-label="감독 연락처">📇</button>
+  <button class="hdr-btn" id="ctBtn" style="display:none" onclick="openCt()" title="감독 연락처" aria-label="감독 연락처">📇</button>
   <button class="hdr-btn" onclick="openDockFc()" title="다음 도크 예측" aria-label="다음 도크 예측">🔮</button>
   <button class="hdr-btn" onclick="kakaoShareWeekly()" title="이번주 일정 카톡 공유" aria-label="카톡 공유">💬</button>
   <button class="hdr-btn" onclick="location.href='help.html?v='+Date.now()" aria-label="도움말">❓</button>
@@ -577,8 +577,8 @@ body{background:#F4F2EE}
   <div class="bs-handle"></div>
   <div class="bs-header"><h2>📇 감독 연락처</h2><button class="bs-close" onclick="closeCt()">✕</button></div>
   <div class="bs-body">
-    <input class="ct-search" id="ctQ" placeholder="이름 · 선사 · 선박 검색" oninput="renderCt()">
-    <button class="ct-btn" onclick="ctEdit()">＋ 연락처 추가</button>
+    <div id="ctTools" style="display:none"><input class="ct-search" id="ctQ" placeholder="이름 · 선사 · 선박 검색" oninput="renderCt()">
+    <div style="display:flex;gap:8px"><button class="ct-btn" style="flex:1" onclick="ctEdit()">＋ 연락처 추가</button><button class="ct-btn" style="flex:0 0 auto;padding:11px 14px" onclick="ctLock()">🔒 잠금</button></div></div>
     <div id="ctForm" class="ct-form" style="display:none"></div>
     <div id="ctList"><div class="empty">불러오는 중…</div></div>
   </div>
@@ -764,40 +764,83 @@ function setSyncDot(s){document.getElementById('syncDot').className='sync-dot'+(
 
 // Firebase 선박 마스터
 
-// ===== 감독 연락처 (contacts) =====
-let CT=[],ctId=null;
-onSnapshot(collection(db,'contacts'),snap=>{CT=snap.docs.map(d=>({id:d.id,...d.data()}));if(document.getElementById('ctSheet').classList.contains('open'))renderCt();});
-function openCt(){openSheet('ctOverlay','ctSheet');renderCt();}
+// ===== 감독 연락처 (행님 전용, PIN 암호화) =====
+// private/ct: {pub(JWK RSA-OAEP), salt, priv:{iv,ct}, data:{iv,ct}}  ct_inbox/*: {ek,iv,ct} (공개키로 암호화된 추가분)
+let CT=[],ctId=null,ctKey=null,ctPriv=null,ctDoc=null;
+const ctB64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),ctU8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const ctEnc=new TextEncoder(),ctDec=new TextDecoder();
+async function ctDerive(pin,salt){const base=await crypto.subtle.importKey('raw',ctEnc.encode(pin),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);}
+async function ctSeal(key,bytes){const iv=crypto.getRandomValues(new Uint8Array(12));return {iv:ctB64(iv),ct:ctB64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes))};}
+async function ctOpen(key,o){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:ctU8(o.iv)},key,ctU8(o.ct)));}
+function ctMsg(h){document.getElementById('ctList').innerHTML=h;}
+async function openCt(){openSheet('ctOverlay','ctSheet');
+  document.getElementById('ctTools').style.display=ctKey?'':'none';
+  if(ctKey){renderCt();return;}
+  ctMsg('<div class="empty">불러오는 중…</div>');
+  try{const d=await getDoc(doc(db,'private','ct'));ctDoc=d.exists()?d.data():null;}catch(e){ctMsg('<div class="empty">불러오기 실패</div>');return;}
+  ctMsg(ctDoc?`<div class="ct-form"><div class="fc-note">PIN을 넣으면 열립니다.</div><input id="ctPin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN"><button class="ct-btn" onclick="ctUnlock()">열기</button></div>`
+   :`<div class="ct-form"><div class="fc-note">처음 한 번 PIN을 정합니다. 6자리 이상 권장. 잊으면 아무도 못 엽니다.</div><input id="ctPin" type="password" inputmode="numeric" autocomplete="off" placeholder="새 PIN"><input id="ctPin2" type="password" inputmode="numeric" autocomplete="off" placeholder="새 PIN 다시"><button class="ct-btn" onclick="ctSetup()">PIN 정하기</button></div>`);
+}
+async function ctSetup(){const p=document.getElementById('ctPin').value,p2=document.getElementById('ctPin2').value;
+  if(p.length<4){alert('4자리 이상');return;} if(p!==p2){alert('두 PIN이 다릅니다');return;}
+  const kp=await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['encrypt','decrypt']);
+  const salt=crypto.getRandomValues(new Uint8Array(16));ctKey=await ctDerive(p,salt);ctPriv=kp.privateKey;
+  const pub=await crypto.subtle.exportKey('jwk',kp.publicKey),pk8=await crypto.subtle.exportKey('pkcs8',kp.privateKey);
+  CT=[];ctDoc={pub:JSON.stringify(pub),salt:ctB64(salt),priv:await ctSeal(ctKey,pk8),data:await ctSeal(ctKey,ctEnc.encode('[]'))};
+  try{await setDoc(doc(db,'private','ct'),ctDoc);}catch(e){ctKey=null;ctPriv=null;alert('저장 실패: '+e.message);return;}
+  await ctMerge();
+}
+async function ctUnlock(){const p=document.getElementById('ctPin').value;
+  try{const k=await ctDerive(p,ctU8(ctDoc.salt));const pk8=await ctOpen(k,ctDoc.priv);
+    ctPriv=await crypto.subtle.importKey('pkcs8',pk8,{name:'RSA-OAEP',hash:'SHA-256'},false,['decrypt']);
+    CT=JSON.parse(ctDec.decode(await ctOpen(k,ctDoc.data)));ctKey=k;}catch(e){alert('PIN이 틀렸습니다');return;}
+  await ctMerge();
+}
+async function ctMerge(){ // 우편함에 들어온 연락처 합치기
+  let n=0;try{const sn=await getDocs(collection(db,'ct_inbox'));
+    for(const d of sn.docs){try{const o=d.data();const ak=await crypto.subtle.decrypt({name:'RSA-OAEP'},ctPriv,ctU8(o.ek));
+      const k=await crypto.subtle.importKey('raw',ak,'AES-GCM',false,['decrypt']);const arr=JSON.parse(ctDec.decode(await ctOpen(k,o)));
+      for(const c of arr){const i=CT.findIndex(x=>(x.email&&x.email===c.email&&x.name===c.name)||(x.name===c.name&&x.company===c.company));if(i>=0)CT[i]={...CT[i],...c};else CT.push({...c,id:crypto.randomUUID()});n++;}
+      await deleteDoc(doc(db,'ct_inbox',d.id));}catch(e){}}}catch(e){}
+  if(n)await ctPersist();
+  document.getElementById('ctTools').style.display='';renderCt();
+}
+async function ctPersist(){ctDoc.data=await ctSeal(ctKey,ctEnc.encode(JSON.stringify(CT)));await setDoc(doc(db,'private','ct'),ctDoc);}
 function closeCt(){closeSheet('ctOverlay','ctSheet');document.getElementById('ctForm').style.display='none';}
+function ctLock(){ctKey=null;ctPriv=null;CT=[];closeCt();}
 const ctE=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function renderCt(){
+  if(!ctKey)return;
   const q=(document.getElementById('ctQ').value||'').trim().toLowerCase();
   const L=CT.filter(c=>!q||[c.name,c.company,c.title,c.ships,c.email].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.company||'').localeCompare(b.company||'')||(a.name||'').localeCompare(b.name||''));
-  if(!L.length){document.getElementById('ctList').innerHTML='<div class="empty">'+(CT.length?'검색 결과 없음':'아직 연락처가 없습니다')+'</div>';return;}
+  if(!L.length){ctMsg('<div class="empty">'+(CT.length?'검색 결과 없음':'아직 연락처가 없습니다')+'</div>');return;}
   let h='',co=null;
   for(const c of L){
     if(c.company!==co){co=c.company;h+=`<div class="ct-co">${ctE(co||'회사 미입력')}</div>`;}
     const tel=(c.mobile||'').replace(/[^0-9+]/g,'').replace(/^\+82\(?0?\)?/,'0').replace(/^82/,'0');
     h+=`<div class="ct-card"><b>${ctE(c.name)}</b><span class="ct-t">${ctE(c.title)}</span>
-${c.ships?`<div class="ct-v">🚢 ${ctE(c.ships)}</div>`:''}${c.phone?`<div class="ct-v">☎ ${ctE(c.phone)}</div>`:''}
+${c.ships?`<div class="ct-v">🚢 ${ctE(c.ships)}</div>`:''}${c.phone?`<div class="ct-v">☎ ${ctE(c.phone)}</div>`:''}${c.note?`<div class="ct-v">📝 ${ctE(c.note)}</div>`:''}
 <div class="ct-act">${c.mobile?`<a href="tel:${ctE(tel)}">📞 ${ctE(c.mobile)}</a><a href="sms:${ctE(tel)}">💬 문자</a>`:''}${c.email?`<a href="mailto:${ctE(c.email)}">✉ ${ctE(c.email)}</a>`:''}<button onclick="ctEdit('${c.id}')">수정</button></div></div>`;
   }
-  document.getElementById('ctList').innerHTML=h;
+  ctMsg(h);
 }
-const CTF=[['name','이름'],['title','직책 (예: 감독, Tech. Supt)'],['company','회사'],['mobile','휴대폰'],['phone','회사 전화'],['email','이메일'],['ships','담당 선박 (쉼표로)']];
+const CTF=[['name','이름'],['title','직책 (예: 감독, Tech. Supt)'],['company','회사'],['mobile','휴대폰'],['phone','회사 전화'],['email','이메일'],['ships','담당 선박 (쉼표로)'],['note','메모']];
 function ctEdit(id){
   ctId=id||null;const c=CT.find(x=>x.id===id)||{};const f=document.getElementById('ctForm');
-  f.innerHTML=CTF.map(([k,l])=>`<input id="ctf_${k}" placeholder="${l}" value="${ctE(c[k])}">`).join('')+`<button class="ct-btn" onclick="ctSave()">저장</button><button class="ct-btn" style="background:transparent;color:inherit;border:0.5px solid #C8C1B3" onclick="document.getElementById('ctForm').style.display='none'">취소</button>`;
+  f.innerHTML=CTF.map(([k,l])=>`<input id="ctf_${k}" placeholder="${l}" value="${ctE(c[k])}">`).join('')+`<button class="ct-btn" onclick="ctSave()">저장</button>${id?`<button class="ct-btn" style="background:transparent;color:#C0392B;border:0.5px solid #C0392B" onclick="ctDel()">삭제</button>`:''}<button class="ct-btn" style="background:transparent;color:inherit;border:0.5px solid #C8C1B3" onclick="document.getElementById('ctForm').style.display='none'">취소</button>`;
   f.style.display='';f.scrollIntoView({block:'start'});
 }
 async function ctSave(){
   const d={};CTF.forEach(([k])=>d[k]=document.getElementById('ctf_'+k).value.trim());
   if(!d.name){alert('이름을 넣어주세요');return;}
-  d.updatedAt=new Date().toISOString();
-  try{ if(ctId) await setDoc(doc(db,'contacts',ctId),d); else await addDoc(collection(db,'contacts'),d);
-    document.getElementById('ctForm').style.display='none';}catch(e){alert('저장 실패: '+e.message);}
+  if(ctId){const i=CT.findIndex(x=>x.id===ctId);CT[i]={...CT[i],...d};}else CT.push({...d,id:crypto.randomUUID()});
+  try{await ctPersist();document.getElementById('ctForm').style.display='none';renderCt();}catch(e){alert('저장 실패: '+e.message);}
 }
-window.openCt=openCt;window.closeCt=closeCt;window.renderCt=renderCt;window.ctEdit=ctEdit;window.ctSave=ctSave;
+async function ctDel(){if(!confirm('이 연락처를 지울까요?'))return;CT=CT.filter(x=>x.id!==ctId);await ctPersist();document.getElementById('ctForm').style.display='none';renderCt();}
+if(new URLSearchParams(location.search).get('me')==='1'){try{localStorage.setItem('ct_me','1')}catch(e){}}
+try{if(localStorage.getItem('ct_me')==='1')document.getElementById('ctBtn').style.display='';}catch(e){}
+window.openCt=openCt;window.closeCt=closeCt;window.renderCt=renderCt;window.ctEdit=ctEdit;window.ctSave=ctSave;window.ctDel=ctDel;window.ctSetup=ctSetup;window.ctUnlock=ctUnlock;window.ctLock=ctLock;
 
 onSnapshot(collection(db,'vessels'), snap=>{
   fbVessels=snap.docs.map(d=>({...d.data(),_fbId:d.id}));
