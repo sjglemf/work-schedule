@@ -219,6 +219,21 @@ body{background:#F4F2EE}
 .bnav .add{width:50px;height:50px;min-width:50px;border-radius:50%;background:#C9A86A;color:#0E1F33;font-size:28px;margin-top:-26px;border:3px solid #F4F2EE;font-weight:600}
 .toast{background:#0E1F33}
 .search-bar{top:72px}
+.fc-note{font-size:12px;color:#7A7468;margin-bottom:10px;line-height:1.5}
+.fc-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.fc-chips button{padding:6px 12px;border-radius:20px;border:0.5px solid #C8C1B3;background:transparent;color:#7A7468;font-size:13px;font-family:inherit;cursor:pointer;min-height:34px}
+.fc-chips button.on{background:#0E1F33;color:#C9A86A;border-color:#0E1F33}
+.fc-card{background:#fff;border:0.5px solid #E3DED4;border-left:3px solid #C9A86A;border-radius:0 12px 12px 0;padding:11px 12px;margin-bottom:8px}
+.fc-card.soon{border-left-color:#A33B2B}.fc-card.past{border-left-color:#8FA3B8}
+.fc-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.fc-top b{font-size:15px;color:#0E1F33}.fc-top span{font-size:13px;font-weight:700;color:#8A6D35;white-space:nowrap}
+.fc-card.soon .fc-top span{color:#A33B2B}.fc-card.past .fc-top span{color:#5E7389}
+.fc-sub{font-size:12px;color:#7A7468;margin-top:3px}.fc-basis{font-size:11px;color:#8A6D35;margin-top:4px}
+@media (prefers-color-scheme: dark){
+ .fc-card{background:#1F2B3A;border-color:#26364A}.fc-top b{color:#F2F4F7}.fc-sub,.fc-note{color:#8FA3B8}
+ .fc-top span{color:#C9A86A}.fc-card.soon .fc-top span{color:#FF8A7A}.fc-card.past .fc-top span{color:#8FA3B8}
+ .fc-chips button{border-color:#3A4A5C;color:#C9D3DE}.fc-chips button.on{background:#C9A86A;color:#0E1F33;border-color:#C9A86A}
+}
 .side-btns{display:flex;flex-direction:column;gap:5px;align-self:stretch;align-items:stretch}
 .side-btns>span{justify-content:center;padding:5px 10px!important}
 .side-btns .rp-btn,.mt-btn{flex:1;min-height:38px;min-width:76px;flex-direction:row;gap:3px;font-size:12px;font-weight:700;border-radius:9px;padding:4px 8px;white-space:nowrap;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
@@ -298,6 +313,7 @@ body{background:#F4F2EE}
   <div class="brand" onclick="location.reload()"><small>DAUTECH</small><b>작업 스케줄</b><i id="hdrDate"></i></div>
   <div class="sync-dot loading" id="syncDot"></div>
   <div class="badge" id="totalBadge">-</div>
+  <button class="hdr-btn" onclick="openDockFc()" title="다음 도크 예측" aria-label="다음 도크 예측">🔮</button>
   <button class="hdr-btn" onclick="kakaoShareWeekly()" title="이번주 일정 카톡 공유" aria-label="카톡 공유">💬</button>
   <button class="hdr-btn" onclick="location.href='help.html?v='+Date.now()" aria-label="도움말">❓</button>
 </div>
@@ -500,6 +516,17 @@ body{background:#F4F2EE}
 </div>
 
 <!-- 선박 마스터 목록 -->
+<div class="overlay" id="dockFcOverlay" onclick="closeDockFc()"></div>
+<div class="bottom-sheet" id="dockFcSheet">
+  <div class="bs-handle"></div>
+  <div class="bs-header"><h2>🔮 다음 도크 예측</h2><button class="bs-close" onclick="closeDockFc()">✕</button></div>
+  <div class="bs-body">
+    <div class="fc-note" id="fcNote"></div>
+    <div class="fc-chips" id="fcChips"></div>
+    <div id="fcList"></div>
+  </div>
+</div>
+
 <div class="overlay" id="vesselListOverlay" onclick="closeVesselList()"></div>
 <div class="bottom-sheet" id="vesselListSheet">
   <div class="bs-handle"></div>
@@ -977,6 +1004,35 @@ window.navBill=navBill;window.navHome=navHome;window.navCal=navCal;
 
 function openMTIdx(idx){const d=filtered[idx];if(!d)return;const vm=getVesselMaster(d.선명);openMarineTraffic(vm?.imo||d.imo||'',d.선명||'');}
 window.openMTIdx=openMTIdx;
+
+// ===== 다음 도크 예측 (PC 리포트 폴더의 DOCK 기록으로 계산, dock_forecast.json) =====
+let FC=null,fcMode='3';
+async function openDockFc(){
+  openSheet('dockFcOverlay','dockFcSheet');
+  if(!FC){
+    document.getElementById('fcList').innerHTML='<div class="empty">불러오는 중…</div>';
+    try{FC=await (await fetch('dock_forecast.json?v='+Date.now())).json();}catch(e){document.getElementById('fcList').innerHTML='<div class="empty">예측 자료를 못 불러왔습니다</div>';return;}
+  }
+  renderDockFc();
+}
+function closeDockFc(){closeSheet('dockFcOverlay','dockFcSheet');}
+function fcMonths(d){const t=new Date();t.setHours(0,0,0,0);return (new Date(d+'T00:00:00')-t)/(864e5*30.44);}
+function renderDockFc(){
+  const L=FC.목록||[];
+  const grp={'3':r=>fcMonths(r.예측일)>=0&&fcMonths(r.예측일)<=3,'6':r=>fcMonths(r.예측일)>=0&&fcMonths(r.예측일)<=6,'12':r=>fcMonths(r.예측일)>=0&&fcMonths(r.예측일)<=12,'all':r=>fcMonths(r.예측일)>=0,'past':r=>fcMonths(r.예측일)<0};
+  const name={'3':'3개월 내','6':'6개월 내','12':'1년 내','all':'앞으로 전체','past':'예측일 지남'};
+  document.getElementById('fcNote').textContent=`리포트 폴더의 DOCK 기록(${FC.기준일} 기준)으로 계산한 예상입니다. 두 번 이상 기록된 배는 평균 간격, 한 번뿐인 배는 2.5년을 더했습니다. "예측일 지남"은 우리 기록에 다음 도크가 없는 배라 다른 곳에서 했거나 폴더가 빠졌을 수 있습니다.`;
+  document.getElementById('fcChips').innerHTML=Object.keys(grp).map(k=>`<button class="${k===fcMode?'on':''}" onclick="fcMode='${k}';renderDockFc()">${name[k]} ${L.filter(grp[k]).length}</button>`).join('');
+  let rows=L.filter(grp[fcMode]);if(fcMode==='past')rows=rows.slice().reverse();
+  document.getElementById('fcList').innerHTML=rows.length?rows.map(r=>{
+    const m=fcMonths(r.예측일),cls=m<0?'past':m<=3?'soon':'';
+    const e=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    return `<div class="fc-card ${cls}"><div class="fc-top"><b>${e(r.선명)}</b><span>${e(r.예측.replace('-','.'))} 예상</span></div>
+      <div class="fc-sub">${e(r.선사)} · 지난 도크 ${e(r.지난.map(d=>d.replace(/-/g,'.')).join(', '))}</div>
+      <div class="fc-basis">${e(r.근거)}</div></div>`;}).join(''):'<div class="empty">해당하는 배가 없습니다</div>';
+}
+window.openDockFc=openDockFc;window.closeDockFc=closeDockFc;window.renderDockFc=renderDockFc;
+Object.defineProperty(window,'fcMode',{get:()=>fcMode,set:v=>{fcMode=v}});
 
 function goPage(dir){page+=dir;renderList();}
 
