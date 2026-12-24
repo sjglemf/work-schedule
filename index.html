@@ -1033,16 +1033,15 @@ let EDU=null,eduCat='G',eduOpen=-1;
 async function openEdu(){
   openSheet('eduOverlay','eduSheet');
   if(!EDU){document.getElementById('eduList').innerHTML='<div class="empty">불러오는 중…</div>';
-    try{const j=await (await fetch('edu_cards.json?v='+Date.now())).json();EDU=j.cards||[];EDU.links=j.links||[];}catch(e){document.getElementById('eduList').innerHTML='<div class="empty">교육 카드를 못 불러왔습니다</div>';return;}}
+    try{const j=await (await fetch('edu_cards.json?v='+Date.now())).json();EDU=j.cards||[];}catch(e){document.getElementById('eduList').innerHTML='<div class="empty">교육 카드를 못 불러왔습니다</div>';return;}}
   renderEdu();
 }
 function closeEdu(){closeSheet('eduOverlay','eduSheet');}
 function eduSet(c){eduCat=c;eduOpen=-1;renderEdu();}
 function eduToggle(i){eduOpen=eduOpen===i?-1:i;renderEdu();}
 function renderEdu(){
-  const nm={G:'G 가바나',P:'P 펌프',N:'N 노즐',U:'U 뉴메틱',M:'📖 매뉴얼'},e=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  document.getElementById('eduChips').innerHTML=Object.keys(nm).map(k=>`<button class="${k===eduCat?'on':''}" onclick="eduSet('${k}')">${nm[k]} ${k==='M'?EDU.links.length:EDU.filter(c=>c.cat===k).length}</button>`).join('');
-  if(eduCat==='M'){document.getElementById('eduList').innerHTML=EDU.links.map(g=>`<div class="edu-card" style="padding:12px"><b>${e(g.model)}</b>${g.items.map(([t,u])=>`<a href="${e(u)}" target="_blank" rel="noopener" style="display:block;font-size:13px;padding:8px 0;color:inherit;border-top:0.5px solid rgba(128,128,128,.2);text-decoration:none">🔗 ${e(t)}</a>`).join('')}</div>`).join('')+'<div class="fc-note">공식 사이트 자료는 무료로 받을 수 있고, 스크리브드 자료는 스크리브드 로그인이 필요할 수 있습니다. 하신·니가타 엔진 매뉴얼은 아직 못 찾았습니다.</div>';return;}
+  const nm={G:'G 가바나',P:'P 펌프',N:'N 노즐',U:'U 뉴메틱'},e=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  document.getElementById('eduChips').innerHTML=Object.keys(nm).map(k=>`<button class="${k===eduCat?'on':''}" onclick="eduSet('${k}')">${nm[k]} ${EDU.filter(c=>c.cat===k).length}</button>`).join('');
   const rows=EDU.map((c,i)=>[c,i]).filter(([c])=>c.cat===eduCat);
   document.getElementById('eduList').innerHTML=rows.length?rows.map(([c,i])=>`<div class="edu-card"><button onclick="eduToggle(${i})" aria-expanded="${eduOpen===i}"><span><b>${e(c.title)}</b><span class="src">${e(c.src)}</span></span><span class="ar">${eduOpen===i?'▲':'▼'}</span></button>${eduOpen===i?`<div class="edu-body"><ol>${c.steps.map(t=>`<li>${e(t)}</li>`).join('')}</ol>${c.tip?`<div class="edu-tip">💡 ${e(c.tip)}</div>`:''}${c.warn?`<div class="edu-warn">⚠ ${e(c.warn)}</div>`:''}</div>`:''}</div>`).join(''):'<div class="empty">아직 카드가 없습니다</div>';
 }
