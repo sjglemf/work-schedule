@@ -230,6 +230,35 @@ body{background:#F4F2EE}
  .edu-card{background:#1F2B3A;border-color:#26364A}.edu-card b{color:#F2F4F7}.edu-card .src{color:#8FA3B8}
  .edu-body ol{color:#E8EDF2}.edu-tip{background:#2E2617;color:#E3C88F}.edu-warn{background:#3A1C22;color:#F08A9A}
 }
+.bk-cover{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#0E1F33;color:#fff;border:none;border-radius:14px;padding:14px;margin-bottom:12px;font-family:inherit;cursor:pointer}
+.bk-cover b{display:block;font-size:16px}.bk-cover span{display:block;font-size:12px;color:#8FA3B8;margin-top:2px}
+.bk-cover .ic{font-size:26px}.bk-cover .go{margin-left:auto;color:#C9A86A;font-size:13px;white-space:nowrap}
+.bk-head{background:#0E1F33;color:#fff;border-radius:14px;padding:14px;margin-bottom:10px}
+.bk-head small{color:#C9A86A;font-size:11px;letter-spacing:1px}.bk-head b{display:block;font-size:19px;margin-top:2px}.bk-head span{display:block;font-size:12px;color:#8FA3B8;margin-top:3px}
+.bk-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.bk-tabs button{flex:0 0 auto;padding:7px 12px;border-radius:20px;border:0.5px solid #C8C1B3;background:transparent;color:#7A7468;font-size:13px;font-family:inherit;cursor:pointer;min-height:36px}
+.bk-tabs button.on{background:#0E1F33;color:#C9A86A;border-color:#0E1F33}
+.bk-blk{background:#fff;border:0.5px solid #E3DED4;border-radius:14px;padding:12px;margin-bottom:10px}
+.bk-blk h4{margin:0 0 8px;font-size:14px;color:#0E1F33}
+.bk-blk img{width:100%;border-radius:8px;background:#fff;display:block}
+.bk-cap{font-size:12px;color:#7A7468;margin-top:6px}
+.bk-step{display:flex;gap:10px;margin-top:7px;font-size:14px;line-height:1.6;color:#333}
+.bk-step i{font-style:normal;min-width:22px;height:22px;border-radius:50%;background:#0E1F33;color:#C9A86A;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.bk-tbl{width:100%;border-collapse:collapse;font-size:13px}.bk-tbl td{padding:7px 4px;border-bottom:0.5px solid #EEEAE2;vertical-align:top;color:#333}
+.bk-tbl td:first-child{color:#0E1F33;font-weight:600;width:38%}
+.bk-txt{font-size:14px;line-height:1.7;color:#333}
+.bk-q{margin-top:10px}.bk-q p{font-size:14px;font-weight:600;color:#0E1F33;margin:0 0 6px}
+.bk-q button{display:block;width:100%;text-align:left;margin-top:5px;padding:9px 10px;border-radius:9px;border:0.5px solid #C8C1B3;background:transparent;font-size:13px;font-family:inherit;cursor:pointer;color:#333;min-height:40px}
+.bk-q button.ok{background:#E6F2E9;border-color:#2D7D46;color:#1C5A30}.bk-q button.no{background:#FCEBEB;border-color:#A33B2B;color:#7A2418}
+.bk-why{font-size:12px;color:#7A7468;margin-top:5px}
+.bk-back{background:none;border:none;color:#8A6D35;font-size:13px;font-family:inherit;cursor:pointer;padding:4px 0 10px;min-height:36px}
+@media (prefers-color-scheme: dark){
+ .bk-blk{background:#1F2B3A;border-color:#26364A}.bk-blk h4,.bk-q p,.bk-tbl td:first-child{color:#F2F4F7}
+ .bk-step,.bk-tbl td,.bk-txt,.bk-q button{color:#E8EDF2}.bk-tbl td{border-bottom-color:#26364A}.bk-cap,.bk-why{color:#8FA3B8}
+ .bk-tabs button,.bk-q button{border-color:#3A4A5C;color:#C9D3DE}.bk-tabs button.on{background:#C9A86A;color:#0E1F33;border-color:#C9A86A}
+ .bk-q button.ok{background:#16301F;color:#8FD9A8;border-color:#2D7D46}.bk-q button.no{background:#3A1C22;color:#F08A9A;border-color:#A33B2B}
+ .bk-blk img{filter:invert(.88) hue-rotate(180deg)}
+}
 .fc-note{font-size:12px;color:#7A7468;margin-bottom:10px;line-height:1.5}
 .fc-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .fc-chips button{padding:6px 12px;border-radius:20px;border:0.5px solid #C8C1B3;background:transparent;color:#7A7468;font-size:13px;font-family:inherit;cursor:pointer;min-height:34px}
@@ -534,8 +563,10 @@ body{background:#F4F2EE}
   <div class="bs-header"><h2>📚 교육 카드</h2><button class="bs-close" onclick="closeEdu()">✕</button></div>
   <div class="bs-body">
     <div class="fc-note">매뉴얼 한글 요약본과 다우테크 리포트 기준으로 정리했습니다. 정확한 규격·토크는 정품 매뉴얼로 최종 확인하세요.</div>
-    <div class="fc-chips" id="eduChips"></div>
-    <div id="eduList"></div>
+    <div id="eduBooks"></div>
+    <div id="eduCardsWrap"><div class="fc-chips" id="eduChips"></div>
+    <div id="eduList"></div></div>
+    <div id="eduBook" style="display:none"></div>
   </div>
 </div>
 
@@ -1031,12 +1062,47 @@ window.openMTIdx=openMTIdx;
 // ===== 교육 카드 (edu_cards.json) =====
 let EDU=null,eduCat='G',eduOpen=-1,eduModel='';
 async function openEdu(){
-  openSheet('eduOverlay','eduSheet');
+  openSheet('eduOverlay','eduSheet');closeBook();loadBooks();
   if(!EDU){document.getElementById('eduList').innerHTML='<div class="empty">불러오는 중…</div>';
     try{const j=await (await fetch('edu_cards.json?v='+Date.now())).json();EDU=j.cards||[];}catch(e){document.getElementById('eduList').innerHTML='<div class="empty">교육 카드를 못 불러왔습니다</div>';return;}}
   renderEdu();
 }
 function closeEdu(){closeSheet('eduOverlay','eduSheet');}
+// ===== 교재 (edu_books.json) =====
+let BOOKS=null,bkCur=null,bkSec=0,bkAns={};
+const bkE=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function loadBooks(){
+  if(!BOOKS){try{BOOKS=(await (await fetch('edu_books.json?v='+Date.now())).json()).books||[];}catch(e){BOOKS=[];}}
+  document.getElementById('eduBooks').innerHTML=BOOKS.map((b,i)=>`<button class="bk-cover" onclick="openBook(${i})"><span class="ic">📘</span><span><b>${bkE(b.title)}</b><span>${bkE(b.sub)}</span></span><span class="go">교재 보기 ›</span></button>`).join('');
+}
+function openBook(i){bkCur=BOOKS[i];bkSec=0;bkAns={};document.getElementById('eduBooks').style.display='none';document.getElementById('eduCardsWrap').style.display='none';document.getElementById('eduBook').style.display='';renderBook();}
+function closeBook(){bkCur=null;document.getElementById('eduBooks').style.display='';document.getElementById('eduCardsWrap').style.display='';document.getElementById('eduBook').style.display='none';}
+function bkTab(i){bkSec=i;renderBook();document.getElementById('eduSheet').querySelector('.bs-body').scrollTop=0;}
+function bkPick(q,o){if(bkAns[q]!==undefined)return;bkAns[q]=o;renderBook();}
+function renderBook(){
+  const b=bkCur,e=bkE,secs=[...b.sections.map(x=>x.key),'확인 문제'];
+  let h=`<button class="bk-back" onclick="closeBook()">‹ 교육 목록</button><div class="bk-head"><small>교재 · ${e(b.cat==='G'?'G 가바나':b.cat)}</small><b>${e(b.title)}</b><span>${e(b.sub)}</span></div>`;
+  h+=`<div class="bk-tabs">${secs.map((k,i)=>`<button class="${i===bkSec?'on':''}" onclick="bkTab(${i})">${e(k)}</button>`).join('')}</div>`;
+  if(bkSec<b.sections.length){
+    for(const k of b.sections[bkSec].blocks){
+      if(k.t==='img')h+=`<div class="bk-blk"><a href="${e(k.src)}" target="_blank" rel="noopener"><img src="${e(k.src)}" alt="${e(k.cap)}" loading="lazy"></a><div class="bk-cap">${e(k.cap)} · 누르면 크게</div></div>`;
+      else if(k.t==='steps')h+=`<div class="bk-blk"><h4>${e(k.title)}</h4>${k.items.map((t,j)=>`<div class="bk-step"><i>${j+1}</i><span>${e(t)}</span></div>`).join('')}</div>`;
+      else if(k.t==='table')h+=`<div class="bk-blk"><h4>${e(k.title)}</h4><table class="bk-tbl">${k.rows.map(r=>`<tr><td>${e(r[0])}</td><td>${e(r[1])}</td></tr>`).join('')}</table></div>`;
+      else if(k.t==='text')h+=`<div class="bk-blk"><div class="bk-txt">${e(k.text)}</div></div>`;
+      else if(k.t==='warn')h+=`<div class="edu-warn" style="margin:0 0 10px;font-size:13px">⚠ ${e(k.text)}</div>`;
+      else if(k.t==='tip')h+=`<div class="edu-tip" style="margin:0 0 10px;font-size:13px">💡 ${e(k.text)}</div>`;
+    }
+  }else{
+    const n=b.quiz.length,done=Object.keys(bkAns).length,sc=b.quiz.filter((q,i)=>bkAns[i]===q.a).length;
+    h+=`<div class="bk-blk"><h4>확인 문제 ${n}개</h4><div class="bk-txt" aria-live="polite">${done===n?`점수: ${sc} / ${n}`:`${done} / ${n} 풀었음`}</div>`;
+    b.quiz.forEach((q,i)=>{const a=bkAns[i];h+=`<div class="bk-q"><p>${i+1}. ${e(q.q)}</p>${q.o.map((o,j)=>`<button class="${a===undefined?'':j===q.a?'ok':j===a?'no':''}" onclick="bkPick(${i},${j})">${e(o)}</button>`).join('')}${a!==undefined?`<div class="bk-why">${a===q.a?'맞았습니다. ':'틀렸습니다. '}${e(q.why)}</div>`:''}</div>`;});
+    h+=`${done===n?`<button class="bk-back" onclick="bkAns={};renderBook()">다시 풀기</button>`:''}</div>`;
+  }
+  h+=`<div class="fc-note">출처: ${e(b.src)} 요약. 정확한 사양은 정품 매뉴얼로 최종 확인</div>`;
+  document.getElementById('eduBook').innerHTML=h;
+}
+window.openBook=openBook;window.closeBook=closeBook;window.bkTab=bkTab;window.bkPick=bkPick;window.renderBook=renderBook;
+Object.defineProperty(window,'bkAns',{get:()=>bkAns,set:v=>{bkAns=v}});
 function eduSet(c){eduCat=c;eduOpen=-1;eduModel='';renderEdu();}
 function eduSetM(m){eduModel=m;eduOpen=-1;renderEdu();}
 function eduToggle(i){eduOpen=eduOpen===i?-1:i;renderEdu();}
