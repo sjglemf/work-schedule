@@ -365,7 +365,7 @@ body{background:#F4F2EE}
 <body>
 
 <div class="hdr">
-  <div class="brand" onclick="location.reload()"><small>DAUTECH</small><b>작업 스케줄</b><i id="hdrDate"></i></div>
+  <div class="brand" onclick="brandTap()"><small>DAUTECH</small><b>작업 스케줄</b><i id="hdrDate"></i></div>
   <div class="sync-dot loading" id="syncDot"></div>
   <div class="badge" id="totalBadge">-</div>
   <button class="hdr-btn" id="ctBtn" style="display:none" onclick="openCt()" title="감독 연락처" aria-label="감독 연락처">📇</button>
@@ -840,6 +840,10 @@ async function ctSave(){
 async function ctDel(){if(!confirm('이 연락처를 지울까요?'))return;CT=CT.filter(x=>x.id!==ctId);await ctPersist();document.getElementById('ctForm').style.display='none';renderCt();}
 if(new URLSearchParams(location.search).get('me')==='1'){try{localStorage.setItem('ct_me','1')}catch(e){}}
 try{if(localStorage.getItem('ct_me')==='1')document.getElementById('ctBtn').style.display='';}catch(e){}
+let _bt=0,_btT=null;function brandTap(){_bt++;clearTimeout(_btT);
+  if(_bt>=5){_bt=0;try{localStorage.setItem('ct_me','1')}catch(e){}document.getElementById('ctBtn').style.display='';alert('📇 감독 연락처 버튼이 켜졌습니다');return;}
+  _btT=setTimeout(()=>{if(_bt===1)location.reload();_bt=0;},700);}
+window.brandTap=brandTap;
 window.openCt=openCt;window.closeCt=closeCt;window.renderCt=renderCt;window.ctEdit=ctEdit;window.ctSave=ctSave;window.ctDel=ctDel;window.ctSetup=ctSetup;window.ctUnlock=ctUnlock;window.ctLock=ctLock;
 
 onSnapshot(collection(db,'vessels'), snap=>{
