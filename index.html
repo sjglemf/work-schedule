@@ -403,7 +403,7 @@ body{background:#F4F2EE}
   <button id="navCal" onclick="navCal()"><span class="ic">📅</span>달력</button>
   <button class="add" onclick="openAddModal()" aria-label="작업 추가">+</button>
   <button onclick="openVesselList()"><span class="ic">🚢</span>선박</button>
-  <button id="navBill" onclick="navBill()"><span class="ic">💰</span>청구</button>
+  <button id="navEdu" onclick="openEdu()"><span class="ic">📚</span>교육</button>
 </nav>
 
 <div class="pager" id="pager" style="display:none">
@@ -558,7 +558,7 @@ body{background:#F4F2EE}
 
 <!-- 선박 마스터 목록 -->
 <div class="overlay" id="eduOverlay" onclick="closeEdu()"></div>
-<div class="bottom-sheet" id="eduSheet">
+<div class="bottom-sheet" id="eduSheet" style="height:92vh">
   <div class="bs-handle"></div>
   <div class="bs-header"><h2>📚 교육 자료</h2><button class="bs-close" onclick="closeEdu()">✕</button></div>
   <div class="bs-body">
