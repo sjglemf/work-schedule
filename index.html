@@ -236,6 +236,9 @@ body{background:#F4F2EE}
 .bk-head{background:#0E1F33;color:#fff;border-radius:14px;padding:14px;margin-bottom:10px}
 .bk-head small{color:#C9A86A;font-size:11px;letter-spacing:1px}.bk-head b{display:block;font-size:19px;margin-top:2px}.bk-head span{display:block;font-size:12px;color:#8FA3B8;margin-top:3px}
 .bk-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.bk-bar{position:sticky;top:-8px;z-index:5;background:#fff;margin:0 -16px 10px;padding:8px 16px 6px;display:flex;align-items:center;gap:8px;border-bottom:0.5px solid #E5E0D6}
+.bk-bar .bk-tabs{margin:0;padding:0;flex:1;min-width:0}
+.bk-bar .bk-top{flex:0 0 auto;background:#F4F2EE;color:#0E1F33;border:1.5px solid #0E1F33;border-radius:20px;padding:7px 12px;font-size:13px;font-weight:600;font-family:inherit;min-height:36px;cursor:pointer}
 .bk-tabs button{flex:0 0 auto;padding:7px 12px;border-radius:20px;border:0.5px solid #C8C1B3;background:transparent;color:#7A7468;font-size:13px;font-family:inherit;cursor:pointer;min-height:36px}
 .bk-tabs button.on{background:#0E1F33;color:#C9A86A;border-color:#0E1F33}
 .bk-blk{background:#fff;border:0.5px solid #E3DED4;border-radius:14px;padding:12px;margin-bottom:10px}
@@ -255,6 +258,7 @@ body{background:#F4F2EE}
 @media (prefers-color-scheme: dark){
  .bk-blk{background:#1F2B3A;border-color:#26364A}.bk-blk h4,.bk-q p,.bk-tbl td:first-child{color:#F2F4F7}
  .bk-step,.bk-tbl td,.bk-txt,.bk-q button{color:#E8EDF2}.bk-tbl td{border-bottom-color:#26364A}.bk-cap,.bk-why{color:#8FA3B8}
+ .bk-bar{background:#17212D;border-bottom-color:#2A3A4C}.bk-bar .bk-top{background:transparent;color:#C9A86A;border-color:#C9A86A}
  .bk-tabs button,.bk-q button{border-color:#3A4A5C;color:#C9D3DE}.bk-tabs button.on{background:#C9A86A;color:#0E1F33;border-color:#C9A86A}
  .bk-q button.ok{background:#16301F;color:#8FD9A8;border-color:#2D7D46}.bk-q button.no{background:#3A1C22;color:#F08A9A;border-color:#A33B2B}
  .bk-blk img{filter:invert(.88) hue-rotate(180deg)}
@@ -1079,8 +1083,8 @@ function bkTab(i){bkSec=i;renderBook();document.getElementById('eduSheet').query
 function bkPick(q,o){if(bkAns[q]!==undefined)return;bkAns[q]=o;renderBook();}
 function renderBook(){
   const b=bkCur,e=bkE,secs=[...b.sections.map(x=>x.key),'확인 문제'];
-  let h=`<button class="bk-back" onclick="closeBook()">‹ 목록</button><div class="bk-head"><small>교재 · ${e(EDU_CATS[b.cat]||b.cat)}</small><b>${e(b.title)}</b><span>${e(b.sub)}</span></div>`;
-  h+=`<div class="bk-tabs">${secs.map((k,i)=>`<button class="${i===bkSec?'on':''}" onclick="bkTab(${i})">${e(k)}</button>`).join('')}</div>`;
+  let h=`<div class="bk-head"><small>교재 · ${e(EDU_CATS[b.cat]||b.cat)}</small><b>${e(b.title)}</b><span>${e(b.sub)}</span></div>`;
+  h+=`<div class="bk-bar"><button class="bk-top" onclick="closeBook()" aria-label="교육 목록으로">‹ 목록</button><div class="bk-tabs">${secs.map((k,i)=>`<button class="${i===bkSec?'on':''}" onclick="bkTab(${i})">${e(k)}</button>`).join('')}</div></div>`;
   if(bkSec<b.sections.length){
     for(const k of b.sections[bkSec].blocks){
       if(k.t==='img')h+=`<div class="bk-blk"><a href="${e(k.src)}" target="_blank" rel="noopener"><img src="${e(k.src)}" alt="${e(k.cap)}" loading="lazy"></a><div class="bk-cap">${e(k.cap)} · 누르면 크게</div></div>`;
