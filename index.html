@@ -265,9 +265,16 @@ body{background:#F4F2EE}
 }
 .fc-note{font-size:12px;color:#7A7468;margin-bottom:10px;line-height:1.5}
 .ct-search{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:0.5px solid #C8C1B3;font-size:15px;font-family:inherit;margin-bottom:10px;background:#fff;color:#1D1D1F}
-.ct-co{font-size:12px;font-weight:700;color:#8A6D35;margin:12px 2px 6px;letter-spacing:.5px}
+.ct-co{font-size:12px;font-weight:700;color:#8A6D35;margin:14px 2px 6px;letter-spacing:.5px}
+.ct-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:4px}
+.ct-chips button{flex:0 0 auto;padding:6px 11px;border-radius:16px;border:0.5px solid #C8C1B3;background:transparent;color:#7A7468;font-size:12px;font-family:inherit;min-height:32px;cursor:pointer}
+.ct-chips button.on{background:#0E1F33;color:#C9A86A;border-color:#0E1F33}
+.ct-row{display:flex;align-items:center;gap:11px;cursor:pointer}
+.ct-av{flex:0 0 42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:#fff}
+.ct-mid{flex:1;min-width:0}.ct-mid .ct-l2{font-size:12px;color:#7A7468;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-call{flex:0 0 44px;height:44px;border-radius:50%;background:#2E7D4F;color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;text-decoration:none}
 .ct-card{background:#fff;border:0.5px solid #E5E0D6;border-radius:12px;padding:11px 12px;margin-bottom:7px}
-.ct-card b{font-size:15px;color:#0E1F33}.ct-card .ct-t{font-size:12px;color:#7A7468;margin-left:6px}
+.ct-card b{font-size:16px;color:#0E1F33}.ct-card .ct-t{font-size:12px;color:#7A7468;margin-left:6px}
 .ct-card .ct-v{font-size:12px;color:#7A7468;margin-top:3px}
 .ct-act{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .ct-act a,.ct-act button{font-size:13px;padding:6px 11px;border-radius:16px;border:0.5px solid #C8C1B3;color:#0E1F33;text-decoration:none;background:#F4F2EE;font-family:inherit;min-height:32px;cursor:pointer}
@@ -284,6 +291,7 @@ body{background:#F4F2EE}
 .fc-card.soon .fc-top span{color:#A33B2B}.fc-card.past .fc-top span{color:#5E7389}
 .fc-sub{font-size:12px;color:#7A7468;margin-top:3px}.fc-basis{font-size:11px;color:#8A6D35;margin-top:4px}
 @media (prefers-color-scheme: dark){
+ .ct-chips button{border-color:#3A4A5C;color:#C9D3DE}.ct-chips button.on{background:#C9A86A;color:#0E1F33;border-color:#C9A86A}.ct-mid .ct-l2{color:#8FA3B8}
  .ct-card{background:#1F2B3A;border-color:#26364A}.ct-card b{color:#F2F4F7}.ct-card .ct-t,.ct-card .ct-v{color:#8FA3B8}.ct-act a,.ct-act button{background:#26364A;border-color:#3A4A5C;color:#E8EDF2}.ct-search,.ct-form input{background:#1F2B3A;border-color:#3A4A5C;color:#E8EDF2}.ct-btn{background:#C9A86A;color:#0E1F33}
  .fc-card{background:#1F2B3A;border-color:#26364A}.fc-top b{color:#F2F4F7}.fc-sub,.fc-note{color:#8FA3B8}
  .fc-top span{color:#C9A86A}.fc-card.soon .fc-top span{color:#FF8A7A}.fc-card.past .fc-top span{color:#8FA3B8}
@@ -577,8 +585,8 @@ body{background:#F4F2EE}
   <div class="bs-handle"></div>
   <div class="bs-header"><h2>📇 감독 연락처</h2><button class="bs-close" onclick="closeCt()">✕</button></div>
   <div class="bs-body">
-    <div id="ctTools" style="display:none"><input class="ct-search" id="ctQ" placeholder="이름 · 선사 · 선박 검색" oninput="renderCt()">
-    <div style="display:flex;gap:8px"><button class="ct-btn" style="flex:1" onclick="ctEdit()">＋ 연락처 추가</button><button class="ct-btn" style="flex:0 0 auto;padding:11px 14px" onclick="ctLock()">🔒 잠금</button></div></div>
+    <div id="ctTools" style="display:none"><input class="ct-search" id="ctQ" placeholder="이름 · 선사 · 선박 검색" oninput="renderCt()"><div class="ct-chips" id="ctChips"></div>
+    <div style="display:flex;gap:8px"><button class="ct-btn" style="flex:1;width:auto" onclick="ctEdit()">＋ 연락처 추가</button><button class="ct-btn" style="flex:0 0 auto;width:auto;padding:11px 14px" onclick="ctLock()">🔒 잠금</button></div></div>
     <div id="ctForm" class="ct-form" style="display:none"></div>
     <div id="ctList"><div class="empty">불러오는 중…</div></div>
   </div>
@@ -800,7 +808,7 @@ async function ctUnlock(){const p=document.getElementById('ctPin').value;
 async function ctMerge(){ // 우편함에 들어온 연락처 합치기
   let n=0;try{const sn=await getDocs(collection(db,'ct_inbox'));
     for(const d of sn.docs){try{const o=d.data();const ak=await crypto.subtle.decrypt({name:'RSA-OAEP'},ctPriv,ctU8(o.ek));
-      const k=await crypto.subtle.importKey('raw',ak,'AES-GCM',false,['decrypt']);const arr=JSON.parse(ctDec.decode(await ctOpen(k,o)));
+      const k=await crypto.subtle.importKey('raw',ak,'AES-GCM',false,['decrypt']);let arr=JSON.parse(ctDec.decode(await ctOpen(k,o)));if(!Array.isArray(arr)){if(arr.drop)CT=CT.filter(x=>!arr.drop.includes(x.name));arr=arr.list||[];}
       for(const c of arr){const i=CT.findIndex(x=>(x.email&&x.email===c.email&&x.name===c.name)||(x.name===c.name&&x.company===c.company));if(i>=0)CT[i]={...CT[i],...c};else CT.push({...c,id:crypto.randomUUID()});n++;}
       await deleteDoc(doc(db,'ct_inbox',d.id));}catch(e){}}}catch(e){}
   if(n)await ctPersist();
@@ -810,21 +818,33 @@ async function ctPersist(){ctDoc.data=await ctSeal(ctKey,ctEnc.encode(JSON.strin
 function closeCt(){closeSheet('ctOverlay','ctSheet');document.getElementById('ctForm').style.display='none';}
 function ctLock(){ctKey=null;ctPriv=null;CT=[];closeCt();}
 const ctE=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let ctCo='',ctOpenId=null;
+const ctColor=t=>{let h=0;for(const ch of String(t||''))h=(h*31+ch.charCodeAt(0))%360;return `hsl(${h} 38% 42%)`;};
+function ctTel(m){return (m||'').replace(/[^0-9+]/g,'').replace(/^\+82\(?0?\)?/,'0').replace(/^82/,'0');}
+function ctSetCo(c){ctCo=c;renderCt();}
+function ctTog(id){ctOpenId=ctOpenId===id?null:id;renderCt();}
 function renderCt(){
   if(!ctKey)return;
+  const cos=[...new Set(CT.map(c=>c.company||'회사 미입력'))].sort((a,b)=>a.localeCompare(b,'ko'));
+  if(ctCo&&!cos.includes(ctCo))ctCo='';
+  document.getElementById('ctChips').innerHTML=`<button class="${ctCo?'':'on'}" onclick="ctSetCo('')">전체 ${CT.length}</button>`+cos.map(c=>`<button class="${c===ctCo?'on':''}" onclick="ctSetCo(${ctE(JSON.stringify(c))})">${ctE(c)} ${CT.filter(x=>(x.company||'회사 미입력')===c).length}</button>`).join('');
   const q=(document.getElementById('ctQ').value||'').trim().toLowerCase();
-  const L=CT.filter(c=>!q||[c.name,c.company,c.title,c.ships,c.email].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.company||'').localeCompare(b.company||'')||(a.name||'').localeCompare(b.name||''));
+  const L=CT.filter(c=>(!ctCo||(c.company||'회사 미입력')===ctCo)&&(!q||[c.name,c.company,c.title,c.ships,c.email,c.mobile].join(' ').toLowerCase().includes(q))).sort((a,b)=>(a.company||'').localeCompare(b.company||'','ko')||(a.name||'').localeCompare(b.name||'','ko'));
   if(!L.length){ctMsg('<div class="empty">'+(CT.length?'검색 결과 없음':'아직 연락처가 없습니다')+'</div>');return;}
   let h='',co=null;
   for(const c of L){
-    if(c.company!==co){co=c.company;h+=`<div class="ct-co">${ctE(co||'회사 미입력')}</div>`;}
-    const tel=(c.mobile||'').replace(/[^0-9+]/g,'').replace(/^\+82\(?0?\)?/,'0').replace(/^82/,'0');
-    h+=`<div class="ct-card"><b>${ctE(c.name)}</b><span class="ct-t">${ctE(c.title)}</span>
-${c.ships?`<div class="ct-v">🚢 ${ctE(c.ships)}</div>`:''}${c.phone?`<div class="ct-v">☎ ${ctE(c.phone)}</div>`:''}${c.note?`<div class="ct-v">📝 ${ctE(c.note)}</div>`:''}
-<div class="ct-act">${c.mobile?`<a href="tel:${ctE(tel)}">📞 ${ctE(c.mobile)}</a><a href="sms:${ctE(tel)}">💬 문자</a>`:''}${c.email?`<a href="mailto:${ctE(c.email)}">✉ ${ctE(c.email)}</a>`:''}<button onclick="ctEdit('${c.id}')">수정</button></div></div>`;
+    const cc=c.company||'회사 미입력';
+    if(!ctCo&&cc!==co){co=cc;h+=`<div class="ct-co">${ctE(co)}</div>`;}
+    const tel=ctTel(c.mobile),otel=ctTel(c.phone),op=ctOpenId===c.id;
+    h+=`<div class="ct-card"><div class="ct-row" onclick="ctTog('${c.id}')"><div class="ct-av" style="background:${ctColor(cc)}">${ctE((c.name||'?').trim()[0])}</div>
+<div class="ct-mid"><div><b>${ctE(c.name)}</b><span class="ct-t">${ctE((c.title||"").split(" (")[0])}</span></div><div class="ct-l2">${ctE(cc)}${c.ships?' · 🚢 '+ctE(c.ships):''}</div></div>
+${tel?`<a class="ct-call" href="tel:${ctE(tel)}" onclick="event.stopPropagation()" aria-label="${ctE(c.name)} 전화">📞</a>`:otel?`<a class="ct-call" style="background:#5A6B7D" href="tel:${ctE(otel)}" onclick="event.stopPropagation()" aria-label="회사 전화">☎</a>`:''}</div>
+${op?`${c.title&&c.title.includes(' (')?`<div class="ct-v">👤 ${ctE(c.title)}</div>`:''}${c.mobile?`<div class="ct-v">📱 ${ctE(c.mobile)}</div>`:''}${c.phone?`<div class="ct-v">☎ ${ctE(c.phone)}</div>`:''}${c.email?`<div class="ct-v">✉ ${ctE(c.email)}</div>`:''}${c.note?`<div class="ct-v">📝 ${ctE(c.note)}</div>`:''}
+<div class="ct-act">${tel?`<a href="sms:${ctE(tel)}">💬 문자</a>`:''}${otel?`<a href="tel:${ctE(otel)}">☎ 회사</a>`:''}${c.email?`<a href="mailto:${ctE(c.email)}">✉ 메일</a>`:''}<button onclick="ctEdit('${c.id}')">✏️ 수정</button></div>`:''}</div>`;
   }
   ctMsg(h);
 }
+window.ctSetCo=ctSetCo;window.ctTog=ctTog;
 const CTF=[['name','이름'],['title','직책 (예: 감독, Tech. Supt)'],['company','회사'],['mobile','휴대폰'],['phone','회사 전화'],['email','이메일'],['ships','담당 선박 (쉼표로)'],['note','메모']];
 function ctEdit(id){
   ctId=id||null;const c=CT.find(x=>x.id===id)||{};const f=document.getElementById('ctForm');
