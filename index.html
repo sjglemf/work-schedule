@@ -1060,7 +1060,7 @@ window.openMTIdx=openMTIdx;
 
 // ===== 교육 자료 (edu_books.json, 카테고리별) =====
 let eduCat='P';
-const EDU_CATS={P:'펌프',G:'가바나',N:'노즐',U:'뉴메틱'};
+const EDU_CATS={P:'펌프',G:'가바나',N:'노즐',U:'뉴메틱',L:'주유기'};
 async function openEdu(){openSheet('eduOverlay','eduSheet');closeBook();await loadBooks();}
 function eduSet(c){eduCat=c;loadBooks();}
 function closeEdu(){closeSheet('eduOverlay','eduSheet');}
