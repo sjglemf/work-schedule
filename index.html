@@ -1081,7 +1081,7 @@ function bkTab(i){bkSec=i;renderBook();document.getElementById('eduSheet').query
 function bkPick(q,o){if(bkAns[q]!==undefined)return;bkAns[q]=o;renderBook();}
 function renderBook(){
   const b=bkCur,e=bkE,secs=[...b.sections.map(x=>x.key),'확인 문제'];
-  let h=`<button class="bk-back" onclick="closeBook()">‹ 교육 목록</button><div class="bk-head"><small>교재 · ${e(b.cat==='G'?'G 가바나':b.cat)}</small><b>${e(b.title)}</b><span>${e(b.sub)}</span></div>`;
+  let h=`<button class="bk-back" onclick="closeBook()">‹ 교육 목록</button><div class="bk-head"><small>교재 · ${e({G:'G 가바나',P:'P 펌프',N:'N 노즐',U:'U 뉴메틱'}[b.cat]||b.cat)}</small><b>${e(b.title)}</b><span>${e(b.sub)}</span></div>`;
   h+=`<div class="bk-tabs">${secs.map((k,i)=>`<button class="${i===bkSec?'on':''}" onclick="bkTab(${i})">${e(k)}</button>`).join('')}</div>`;
   if(bkSec<b.sections.length){
     for(const k of b.sections[bkSec].blocks){
