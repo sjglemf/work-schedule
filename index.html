@@ -250,6 +250,8 @@ body{background:#F4F2EE}
 .bk-tbl{width:100%;border-collapse:collapse;font-size:13px}.bk-tbl td{padding:7px 4px;border-bottom:0.5px solid #EEEAE2;vertical-align:top;color:#333}
 .bk-tbl td:first-child{color:#0E1F33;font-weight:600;width:38%}
 .bk-txt{font-size:14px;line-height:1.7;color:#333}
+.bk-lv{display:inline-block;font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;margin:2px 0;border-radius:10px;background:#F3EAD6;color:#8A6A2E}
+.bk-link{display:block;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border-radius:10px;border:0.5px solid #C9A86A;background:transparent;color:#0E1F33;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;min-height:42px}
 .bk-q{margin-top:10px}.bk-q p{font-size:14px;font-weight:600;color:#0E1F33;margin:0 0 6px}
 .bk-q button{display:block;width:100%;text-align:left;margin-top:5px;padding:9px 10px;border-radius:9px;border:0.5px solid #C8C1B3;background:transparent;font-size:13px;font-family:inherit;cursor:pointer;color:#333;min-height:40px}
 .bk-q button.ok{background:#E6F2E9;border-color:#2D7D46;color:#1C5A30}.bk-q button.no{background:#FCEBEB;border-color:#A33B2B;color:#7A2418}
@@ -260,6 +262,7 @@ body{background:#F4F2EE}
  .bk-step,.bk-tbl td,.bk-txt,.bk-q button{color:#E8EDF2}.bk-tbl td{border-bottom-color:#26364A}.bk-cap,.bk-why{color:#8FA3B8}
  .bk-bar{background:#17212D;border-bottom-color:#2A3A4C}.bk-bar .bk-top{background:transparent;color:#C9A86A;border-color:#C9A86A}
  .bk-tabs button,.bk-q button{border-color:#3A4A5C;color:#C9D3DE}.bk-tabs button.on{background:#C9A86A;color:#0E1F33;border-color:#C9A86A}
+ .bk-lv{background:#3A3324;color:#E5C88E}.bk-link{color:#E5C88E;border-color:#8A6A2E}
  .bk-q button.ok{background:#16301F;color:#8FD9A8;border-color:#2D7D46}.bk-q button.no{background:#3A1C22;color:#F08A9A;border-color:#A33B2B}
  .bk-blk img{filter:invert(.88) hue-rotate(180deg)}
 }
@@ -1188,8 +1191,8 @@ function openMTIdx(idx){const d=filtered[idx];if(!d)return;const vm=getVesselMas
 window.openMTIdx=openMTIdx;
 
 // ===== 교육 자료 (edu_books.json, 카테고리별) =====
-let eduCat='P';
-const EDU_CATS={P:'펌프',G:'가바나',N:'노즐',U:'뉴메틱',L:'주유기'};
+let eduCat='C';
+const EDU_CATS={C:'과정',P:'펌프',G:'가바나',N:'노즐',U:'뉴메틱',L:'주유기',E:'엔진별'};
 async function openEdu(){openSheet('eduOverlay','eduSheet');closeBook();await loadBooks();}
 function eduSet(c){eduCat=c;loadBooks();}
 function closeEdu(){closeSheet('eduOverlay','eduSheet');}
@@ -1200,7 +1203,7 @@ async function loadBooks(){
   if(!BOOKS){try{BOOKS=(await (await fetch('edu_books.json?v='+Date.now())).json()).books||[];}catch(e){BOOKS=[];}}
   document.getElementById('eduChips').innerHTML=Object.keys(EDU_CATS).map(k=>`<button class="${k===eduCat?'on':''}" onclick="eduSet('${k}')">${EDU_CATS[k]} ${BOOKS.filter(b=>b.cat===k).length}</button>`).join('');
   const L=BOOKS.map((b,i)=>[b,i]).filter(([b])=>b.cat===eduCat);
-  document.getElementById('eduBooks').innerHTML=L.length?L.map(([b,i])=>`<button class="bk-cover" onclick="openBook(${i})"><span class="ic">📘</span><span><b>${bkE(b.title)}</b><span>${bkE(b.sub)}</span></span><span class="go">교재 보기 ›</span></button>`).join(''):'<div class="empty">아직 교재가 없습니다</div>';
+  document.getElementById('eduBooks').innerHTML=L.length?L.map(([b,i])=>`<button class="bk-cover" onclick="openBook(${i})"><span class="ic">${b.cat==='C'?['','🌱','🔧','🎯'][+b.id.slice(1)]||'📘':'📘'}</span><span><b>${bkE(b.title)}</b>${b.lv?`<em class="bk-lv">${bkE(b.lv)}</em>`:''}<span>${bkE(b.sub)}</span></span><span class="go">교재 보기 ›</span></button>`).join(''):'<div class="empty">아직 교재가 없습니다</div>';
 }
 function openBook(i){bkCur=BOOKS[i];bkSec=0;bkAns={};document.getElementById('eduBooks').style.display='none';document.getElementById('eduCardsWrap').style.display='none';document.getElementById('eduBook').style.display='';renderBook();}
 function closeBook(){bkCur=null;document.getElementById('eduBooks').style.display='';document.getElementById('eduCardsWrap').style.display='';document.getElementById('eduBook').style.display='none';}
@@ -1208,7 +1211,7 @@ function bkTab(i){bkSec=i;renderBook();document.getElementById('eduSheet').query
 function bkPick(q,o){if(bkAns[q]!==undefined)return;bkAns[q]=o;renderBook();}
 function renderBook(){
   const b=bkCur,e=bkE,secs=[...b.sections.map(x=>x.key),'확인 문제'];
-  let h=`<div class="bk-head"><small>교재 · ${e(EDU_CATS[b.cat]||b.cat)}</small><b>${e(b.title)}</b><span>${e(b.sub)}</span></div>`;
+  let h=`<div class="bk-head"><small>교재 · ${e(EDU_CATS[b.cat]||b.cat)}${b.lv?' · '+e(b.lv):''}</small><b>${e(b.title)}</b><span>${e(b.sub)}</span></div>`;
   h+=`<div class="bk-bar"><button class="bk-top" onclick="closeBook()" aria-label="교육 목록으로">‹ 목록</button><div class="bk-tabs">${secs.map((k,i)=>`<button class="${i===bkSec?'on':''}" onclick="bkTab(${i})">${e(k)}</button>`).join('')}</div></div>`;
   if(bkSec<b.sections.length){
     for(const k of b.sections[bkSec].blocks){
@@ -1217,6 +1220,7 @@ function renderBook(){
       else if(k.t==='table')h+=`<div class="bk-blk"><h4>${e(k.title)}</h4><table class="bk-tbl">${k.rows.map(r=>`<tr><td>${e(r[0])}</td><td>${e(r[1])}</td></tr>`).join('')}</table></div>`;
       else if(k.t==='text')h+=`<div class="bk-blk"><div class="bk-txt">${e(k.text)}</div></div>`;
       else if(k.t==='warn')h+=`<div class="edu-warn" style="margin:0 0 10px;font-size:13px">⚠ ${e(k.text)}</div>`;
+      else if(k.t==='link'){const j=BOOKS.findIndex(x=>x.id===k.id);if(j>=0)h+=`<button class="bk-link" onclick="openBook(${j});document.getElementById('eduSheet').querySelector('.bs-body').scrollTop=0">📘 ${e(k.text)} ›</button>`;}
       else if(k.t==='tip')h+=`<div class="edu-tip" style="margin:0 0 10px;font-size:13px">💡 ${e(k.text)}</div>`;
     }
   }else{
