@@ -1258,7 +1258,7 @@ function renderDockFc(){
   const keys=Object.keys(grp).filter(k=>k!=='past'||L.some(grp.past));
   if(!keys.includes(fcMode))fcMode='3';
   document.getElementById('fcNote').innerHTML=`<div class="fc-seg">${['도크','연차검사'].map(k=>`<button class="${k===fcKind?'on':''}" onclick="fcKind='${k}';renderDockFc()">${k==='도크'?'🛠 도크':'📋 연차검사'}</button>`).join('')}</div>`+
-    `<div>리포트 ${FC.리포트수||''}건의 Period of Visit 공기로 구분했습니다(${FC.기준일} 기준): 6일 이상 도크, 4~5일 연차검사, 3일 이하 일반. `+
+    `<div>리포트 ${FC.리포트수||''}건의 Period of Visit 공기로 구분했습니다(${FC.기준일} 기준): 6일 이상이거나 이름에 DOCK이 있으면 도크, 4~5일 연차검사, 3일 이하 일반. `+
     (fcKind==='도크'?`도크가 두 번 이상이면 평균 간격, 한 번뿐이면 2.5년을 더했습니다. "예측일 지남"은 다음 도크 기록이 없는 배입니다.`:`마지막 도크나 연차검사에 1년을 더했습니다. 도크 예상과 4개월 안으로 겹치면 표시합니다.`)+`</div>`;
   document.getElementById('fcChips').innerHTML=keys.map(k=>`<button class="${k===fcMode?'on':''}" onclick="fcMode='${k}';renderDockFc()">${name[k]} ${L.filter(grp[k]).length}</button>`).join('');
   let rows=L.filter(grp[fcMode]);if(fcMode==='past')rows=rows.slice().reverse();
