@@ -284,6 +284,7 @@ body{background:#F4F2EE}
 .ct-form input{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:0.5px solid #C8C1B3;font-size:15px;font-family:inherit;margin-bottom:7px;background:#fff;color:#1D1D1F}
 .ct-btn{width:100%;padding:11px;border-radius:12px;border:none;background:#0E1F33;color:#C9A86A;font-size:15px;font-weight:700;font-family:inherit;margin:4px 0 10px;cursor:pointer}
 
+.fc-seg{display:flex;gap:6px;margin-bottom:8px}.fc-seg button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line,#d1d1d6);background:transparent;font-weight:700;color:inherit}.fc-seg button.on{background:#0E1F33;color:#C9A86A;border-color:#0E1F33}
 .fc-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .fc-chips button{padding:6px 12px;border-radius:20px;border:0.5px solid #C8C1B3;background:transparent;color:#7A7468;font-size:13px;font-family:inherit;cursor:pointer;min-height:34px}
 .fc-chips button.on{background:#0E1F33;color:#C9A86A;border-color:#0E1F33}
@@ -1237,7 +1238,7 @@ Object.defineProperty(window,'bkAns',{get:()=>bkAns,set:v=>{bkAns=v}});
 window.openEdu=openEdu;window.closeEdu=closeEdu;window.eduSet=eduSet;
 
 // ===== 다음 도크 예측 (PC 리포트 폴더의 DOCK 기록으로 계산, dock_forecast.json) =====
-let FC=null,fcMode='3';
+let FC=null,fcMode='3',fcKind='도크';
 async function openDockFc(){
   openSheet('dockFcOverlay','dockFcSheet');
   if(!FC){
@@ -1249,21 +1250,30 @@ async function openDockFc(){
 function closeDockFc(){closeSheet('dockFcOverlay','dockFcSheet');}
 function fcMonths(d){const t=new Date();t.setHours(0,0,0,0);return (new Date(d+'T00:00:00')-t)/(864e5*30.44);}
 function renderDockFc(){
-  const L=FC.목록||[];
-  const grp={'3':r=>fcMonths(r.예측일)>=0&&fcMonths(r.예측일)<=3,'6':r=>fcMonths(r.예측일)>=0&&fcMonths(r.예측일)<=6,'12':r=>fcMonths(r.예측일)>=0&&fcMonths(r.예측일)<=12,'all':r=>fcMonths(r.예측일)>=0,'past':r=>fcMonths(r.예측일)<0};
+  const K=fcKind==='도크'?'다음도크':'다음연차';
+  const L=(FC.목록||[]).filter(r=>r[K]).sort((a,b)=>a[K].예측일<b[K].예측일?-1:1);
+  const M=r=>fcMonths(r[K].예측일);
+  const grp={'3':r=>M(r)>=0&&M(r)<=3,'6':r=>M(r)>=0&&M(r)<=6,'12':r=>M(r)>=0&&M(r)<=12,'all':r=>M(r)>=0,'past':r=>M(r)<0};
   const name={'3':'3개월 내','6':'6개월 내','12':'1년 내','all':'앞으로 전체','past':'예측일 지남'};
-  document.getElementById('fcNote').textContent=`리포트 폴더의 DOCK 기록(${FC.기준일} 기준)으로 계산한 예상입니다. 두 번 이상 기록된 배는 평균 간격, 한 번뿐인 배는 2.5년을 더했습니다. "예측일 지남"은 우리 기록에 다음 도크가 없는 배라 다른 곳에서 했거나 폴더가 빠졌을 수 있습니다.`;
-  document.getElementById('fcChips').innerHTML=Object.keys(grp).map(k=>`<button class="${k===fcMode?'on':''}" onclick="fcMode='${k}';renderDockFc()">${name[k]} ${L.filter(grp[k]).length}</button>`).join('');
+  const keys=Object.keys(grp).filter(k=>k!=='past'||L.some(grp.past));
+  if(!keys.includes(fcMode))fcMode='3';
+  document.getElementById('fcNote').innerHTML=`<div class="fc-seg">${['도크','연차검사'].map(k=>`<button class="${k===fcKind?'on':''}" onclick="fcKind='${k}';renderDockFc()">${k==='도크'?'🛠 도크':'📋 연차검사'}</button>`).join('')}</div>`+
+    `<div>리포트 ${FC.리포트수||''}건의 Period of Visit 공기로 구분했습니다(${FC.기준일} 기준): 6일 이상 도크, 4~5일 연차검사, 3일 이하 일반. `+
+    (fcKind==='도크'?`도크가 두 번 이상이면 평균 간격, 한 번뿐이면 2.5년을 더했습니다. "예측일 지남"은 다음 도크 기록이 없는 배입니다.`:`마지막 도크나 연차검사에 1년을 더했습니다. 도크 예상과 4개월 안으로 겹치면 표시합니다.`)+`</div>`;
+  document.getElementById('fcChips').innerHTML=keys.map(k=>`<button class="${k===fcMode?'on':''}" onclick="fcMode='${k}';renderDockFc()">${name[k]} ${L.filter(grp[k]).length}</button>`).join('');
   let rows=L.filter(grp[fcMode]);if(fcMode==='past')rows=rows.slice().reverse();
+  const e=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const d=x=>x.replace(/-/g,'.');
   document.getElementById('fcList').innerHTML=rows.length?rows.map(r=>{
-    const m=fcMonths(r.예측일),cls=m<0?'past':m<=3?'soon':'';
-    const e=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    return `<div class="fc-card ${cls}"><div class="fc-top"><b>${e(r.선명)}</b><span>${e(r.예측.replace('-','.'))} 예상</span></div>
-      <div class="fc-sub">${e(r.선사)} · 지난 도크 ${e(r.지난.map(d=>d.replace(/-/g,'.')).join(', '))}</div>
-      <div class="fc-basis">${e(r.근거)}</div></div>`;}).join(''):'<div class="empty">해당하는 배가 없습니다</div>';
+    const p=r[K],m=M(r),cls=m<0?'past':m<=3?'soon':'';
+    const hist=(fcKind==='도크'?'지난 도크 '+(r.도크.map(d).join(', ')||'-'):'지난 연차 '+(r.연차.map(d).join(', ')||'-')+(r.도크.length?' · 도크 '+d(r.도크[r.도크.length-1]):''));
+    return `<div class="fc-card ${cls}"><div class="fc-top"><b>${e(r.선명)}</b><span>${e(d(p.예측일).slice(0,7))} 예상</span></div>
+      <div class="fc-sub">${e(r.선사)} · ${e(hist)}</div>
+      <div class="fc-basis">${e(p.근거)}${p.겹침?' ⚠️':''}</div></div>`;}).join(''):'<div class="empty">해당하는 배가 없습니다</div>';
 }
 window.openDockFc=openDockFc;window.closeDockFc=closeDockFc;window.renderDockFc=renderDockFc;
 Object.defineProperty(window,'fcMode',{get:()=>fcMode,set:v=>{fcMode=v}});
+Object.defineProperty(window,'fcKind',{get:()=>fcKind,set:v=>{fcKind=v}});
 
 function goPage(dir){page+=dir;renderList();}
 
