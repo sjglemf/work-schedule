@@ -719,7 +719,7 @@ body{background:#F4F2EE}
     <div class="form-group"><label for="cus_up">적재한 날짜·시각</label><input type="datetime-local" class="form-input" id="cus_up" oninput="cusHint()"><div class="rp-hint" id="cus_upHint"></div></div>
     <div class="form-divider">요청 상태</div>
     <div id="cusQueue" aria-live="polite" style="font-size:13px;color:#5e5e63"></div>
-    <p class="cus-note">요청은 1시간마다 Claude가 처리합니다 (오류검증까지). 급하면 채팅에 "세관 처리해". 송신은 행님이 직접.</p>
+    <p class="cus-note">요청은 1시간마다 Claude가 작성·오류검증·송신까지 처리합니다. 급하면 채팅에 "세관 처리해".</p>
   </div>
   <div class="bs-footer cus-foot">
     <button class="cus-act" onclick="makeCustoms('하선서류')">🛃 하선서류 만들기</button>
@@ -2366,7 +2366,7 @@ async function makeCustoms(kind){
   if(cusQueueOf(c.선명).some(x=>x.종류===kind&&x.상태==='대기')){alert(`${c.선명} ${kind} 요청이 이미 대기 중입니다.`);return;}
   if(!navigator.onLine){alert('인터넷이 끊겨 있습니다.');return;}
   if(kind.endsWith('취하')&&!confirm(`${c.선명} ${kind.slice(0,2)}신청서를 취하합니다.\n정말 취하할까요?`))return;
-  if(!confirm(`${c.선명} ${kind} 요청할까요?\n(Claude가 오류검증까지 해두고, 송신은 행님이 합니다)`))return;
+  if(!confirm(`${c.선명} ${kind} 요청할까요?\n(Claude가 작성·오류검증·송신까지 합니다)`))return;
   const btns=[...document.querySelectorAll('.cus-act')];btns.forEach(b=>b.disabled=true);
   const now=new Date().toISOString();
   try{
