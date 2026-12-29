@@ -316,6 +316,7 @@ body{background:#F4F2EE}
 .cus-foot{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
 .cus-act{min-height:52px;border-radius:12px;border:none;background:#0E1F33;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
 .cus-act.alt{background:#fff;color:#0E1F33;border:1.5px solid #0E1F33}
+.cus-act.cancel{background:#fff;color:#c0182c;border:1.5px solid #c0182c}
 .cus-act:disabled{opacity:.5}
 .cus-note{font-size:12px;color:#6e6e73;margin:8px 2px 0}
 .cus-q{padding:6px 10px;border-radius:8px;margin-bottom:4px;background:#f2f2f7;color:#3c3c43}
@@ -353,7 +354,7 @@ body{background:#F4F2EE}
  .mt-btn{background:#2E2617;border-color:#8A6D35;color:#E3C88F}
  .cus-btn{background:#C9A86A;border-color:#C9A86A;color:#14110B}
  .cus-row{background:#1c1c1e;border-color:#3a3a3c}.cus-row.on{background:#2E2617;border-color:#C9A86A}
- .cus-act{background:#C9A86A;color:#14110B}.cus-act.alt{background:transparent;color:#E3C88F;border-color:#C9A86A}.cus-note{color:#aeaeb2}
+ .cus-act{background:#C9A86A;color:#14110B}.cus-act.cancel{background:transparent;color:#F08A9A;border-color:#F08A9A}.cus-act.alt{background:transparent;color:#E3C88F;border-color:#C9A86A}.cus-note{color:#aeaeb2}
  .cus-q{background:#2c2c2e;color:#f2f2f7}.cus-q.wait{background:#3A2616;color:#F0B27A}.cus-q.err{background:#3A1C22;color:#F08A9A}.cus-q.done{background:#16301F;color:#8FD9A8}
  .cus-grp{color:#C9A86A}.cus-name{color:#f2f2f7}.cus-step{background:#2c2c2e;border-color:#48484a;color:#E3C88F}.cus-n{color:#E3C88F}.cus-out{background:#2c2c2e;color:#f2f2f7}
  .prog{background:#26364A}.prog-t{color:#8FA3B8}
@@ -725,6 +726,8 @@ body{background:#F4F2EE}
     <button class="cus-act alt" onclick="makeCustoms('하선완료')">✅ 하선 완료보고</button>
     <button class="cus-act" onclick="makeCustoms('적재서류')">📦 적재서류 만들기</button>
     <button class="cus-act alt" onclick="makeCustoms('적재완료')">✅ 적재 완료보고</button>
+    <button class="cus-act cancel" onclick="makeCustoms('하선취하')">🚫 하선 취하</button>
+    <button class="cus-act cancel" onclick="makeCustoms('적재취하')">🚫 적재 취하</button>
   </div>
 </div>
 
@@ -2357,11 +2360,12 @@ async function makeCustoms(kind){
   const c=cusRead();
   if(!c.선명){alert('선명을 넣어주세요.');return;}
   if((kind==='하선서류'||kind==='적재서류')&&!Object.keys(c.품목).length&&!c.기타){alert('품목 수량을 넣어주세요.');return;}
-  if(kind.startsWith('하선')&&!c.하선일시){alert('하선 날짜·시각을 넣어주세요.');return;}
+  if((kind==='하선서류'||kind==='하선완료')&&!c.하선일시){alert('하선 날짜·시각을 넣어주세요.');return;}
   if(kind==='적재완료'&&!c.적재일시){alert('적재 날짜·시각을 넣어주세요.');return;}
   if(c.하선일시&&c.적재일시&&c.적재일시<c.하선일시){alert('적재 시각이 하선보다 빠릅니다. 확인해주세요.');return;}
   if(cusQueueOf(c.선명).some(x=>x.종류===kind&&x.상태==='대기')){alert(`${c.선명} ${kind} 요청이 이미 대기 중입니다.`);return;}
   if(!navigator.onLine){alert('인터넷이 끊겨 있습니다.');return;}
+  if(kind.endsWith('취하')&&!confirm(`${c.선명} ${kind.slice(0,2)}신청서를 취하합니다.\n정말 취하할까요?`))return;
   if(!confirm(`${c.선명} ${kind} 요청할까요?\n(Claude가 오류검증까지 해두고, 송신은 행님이 합니다)`))return;
   const btns=[...document.querySelectorAll('.cus-act')];btns.forEach(b=>b.disabled=true);
   const now=new Date().toISOString();
