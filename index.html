@@ -145,6 +145,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sa
 .lock .row{display:flex;gap:8px;margin-top:6px}.lock .row button{flex:1;border:none;border-radius:12px;padding:13px;font-size:16px;font-weight:700;font-family:inherit;cursor:pointer}
 .lock .no{background:#f2f2f7;color:#3c3c43}.lock .ok{background:#0a6fd6;color:#fff}
 .lock .chg{display:block;width:100%;min-height:44px;margin-top:6px;background:none;border:none;font-size:14px;font-weight:600;color:#0a5db5;cursor:pointer;font-family:inherit}
+.rp-hint{font-size:13px;color:#0a6fd6;margin-top:4px;font-weight:600}
 .rp-miss{background:#fff8e1;border-top:1px solid #fde68a;color:#7a4a00;font-size:13px;font-weight:600;line-height:1.5;padding:9px 16px}
 .rp-adv{background:#fff8e1;border:1px solid #fde68a;border-radius:12px;padding:12px 14px;margin-bottom:12px;color:#7a4a00;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .rp-adv b{display:block;font-size:13px;margin-bottom:2px}
@@ -698,6 +699,9 @@ body{background:#F4F2EE}
     <div class="form-group"><label>작업한 날을 모두 눌러주세요<span class="req">*</span></label><div class="cal-wrap" id="rpCal" style="width:100%;margin-top:0"></div></div>
     <div id="rpDays"></div>
     <div class="form-group"><label>POL에서 작업했으면 눌러주세요</label><div class="check-grid" id="rpTags"></div></div>
+    <div class="form-divider">세관 (하선·적재 신고)</div>
+    <div class="form-group"><label for="rp_down">하선한 날짜·시각</label><input type="datetime-local" class="form-input" id="rp_down" oninput="rpCusHint()"><div class="rp-hint" id="rp_downHint"></div></div>
+    <div class="form-group"><label for="rp_up">적재한 날짜·시각</label><input type="datetime-local" class="form-input" id="rp_up" oninput="rpCusHint()"><div class="rp-hint" id="rp_upHint"></div></div>
     <div class="form-group"><label for="rp_memo">메모</label><textarea class="form-input" id="rp_memo" rows="4" placeholder="부품, 특이사항을 적어주세요. 수리한 건 수리라고 적어주세요." oninput="drawMiss()"></textarea></div>
     <div class="form-group"><label for="rp_next">다음 수리 때 권고사항</label><textarea class="form-input" id="rp_next" rows="2" placeholder="예: NO.1, 2 G/E 펌프 하우징 교환 필요"></textarea></div>
     <button id="rpMake" onclick="makeReport()" style="display:none;width:100%;background:#1c1c1e;border:none;border-radius:14px;padding:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer;margin-bottom:10px">📄 리포트 만들기</button>
@@ -2160,6 +2164,7 @@ async function openReport(idx){
   const first=Object.keys(rpDays).sort()[0]||d.날짜||localDateStr();
   rpMonth=/^\d{4}-\d{2}/.test(first)?first.slice(0,7):localDateStr().slice(0,7);
   rpEl('rp_memo').value=m.메모||'';rpEl('rp_next').value=m.권고||'';
+  rpEl('rp_down').value=m.하선일시||'';rpEl('rp_up').value=m.적재일시||'';rpCusHint();
   rpPhotos.forEach(p=>URL.revokeObjectURL(p.url));rpPhotos=[];rpPhotosReady=false;
   rpEl('rpPrev').innerHTML=adviceBox(d.선명,rpKey(d),d.날짜);
   drawCal();drawDays();
@@ -2248,6 +2253,15 @@ function drawMiss(){
   if(!rpCur)return;const o=rpMissing(),b=rpEl('rpMiss');
   b.hidden=!o.length;b.textContent=o.length?'⚠️ 비어 있음: '+o.join(', '):'';
 }
+// 하선: 이행 = 하선 30분 전, 완료 = 하선 시각 / 적재: 완료만
+const rpHM=v=>v?v.slice(11,16).replace(':',''):'';
+function rpMinus30(v){if(!v)return'';const t=new Date(v);t.setMinutes(t.getMinutes()-30);return String(t.getHours()).padStart(2,'0')+String(t.getMinutes()).padStart(2,'0');}
+function rpCusHint(){
+  const d=rpEl('rp_down').value,u=rpEl('rp_up').value;
+  rpEl('rp_downHint').textContent=d?`이행 ${rpMinus30(d)} → 완료 ${rpHM(d)}`:'';
+  rpEl('rp_upHint').textContent=u?`적재 완료 ${rpHM(u)}`:'';
+}
+window.rpCusHint=rpCusHint;
 function closeReport(){closeSheet('reportOverlay','reportSheet');}
 function rpFreeUrls(){rpPhotos.forEach(p=>URL.revokeObjectURL(p.url));rpPhotos=[];}
 async function loadPhotos(){
@@ -2324,7 +2338,7 @@ async function removePhoto(p){
     if(rpCur===cur){URL.revokeObjectURL(p.url);rpPhotos=rpPhotos.filter(x=>x!==p);drawPhotos();}
   }catch(e){rpFail(e);}
 }
-function rpForm(){return {작업일:Object.keys(rpDays).sort().map(k=>({날짜:k,작업자:[...rpDays[k].who],시운전:rpDays[k].sea,휴일:rpDays[k].hol})),해당:rpPicked('rpTags'),메모:rpEl('rp_memo').value.trim(),권고:rpEl('rp_next').value.trim()};}
+function rpForm(){return {작업일:Object.keys(rpDays).sort().map(k=>({날짜:k,작업자:[...rpDays[k].who],시운전:rpDays[k].sea,휴일:rpDays[k].hol})),해당:rpPicked('rpTags'),메모:rpEl('rp_memo').value.trim(),권고:rpEl('rp_next').value.trim(),하선일시:rpEl('rp_down').value,적재일시:rpEl('rp_up').value};}
 async function saveReport(){
   const f=rpForm();
   if(!f.작업일.length){alert('작업한 날을 달력에서 눌러주세요.');return;}
@@ -2346,7 +2360,7 @@ async function downloadReport(){
   const want=reportMap[rpKey(rpCur)]?.사진수||0;
   if(rpPhotos.length<want&&!confirm(`사진 ${want}장 중 ${rpPhotos.length}장만 불러왔습니다. 그래도 받을까요?`))return;
   const d=rpCur,f=rpForm(),vm=getVesselMaster(d.선명)||{},z=new JSZip();
-  const L=[['선명',d.선명],['선사',d.선사||vm.선사],['IMO',vm.imo||d.imo],['조선소/장소',d.장소],['메인엔진',vm.메인엔진||d.메인엔진],['메인GOV',vm.메인GOV||d.메인GOV],['메인작업',d.메인작업],['발전기',vm.발전기||d.발전기],['발전기GOV',vm.발전기GOV||d.발전기GOV],['발전기작업',d.발전기작업],['작업일',f.작업일.length?`${f.작업일.length}일`:''],...f.작업일.map(x=>[`  ${x.날짜}(${RP_DOW[rpDow(x.날짜)]})`,`${x.작업자.length}명 ${x.작업자.join(', ')}${x.휴일?' / HOLIDAY':''}${x.시운전?' / SEA TRIAL':''}`]),['POL',f.해당.join(', ')],['메모',f.메모],['다음 수리 권고',f.권고],['일정 비고',d.비고]];
+  const L=[['선명',d.선명],['선사',d.선사||vm.선사],['IMO',vm.imo||d.imo],['조선소/장소',d.장소],['메인엔진',vm.메인엔진||d.메인엔진],['메인GOV',vm.메인GOV||d.메인GOV],['메인작업',d.메인작업],['발전기',vm.발전기||d.발전기],['발전기GOV',vm.발전기GOV||d.발전기GOV],['발전기작업',d.발전기작업],['작업일',f.작업일.length?`${f.작업일.length}일`:''],...f.작업일.map(x=>[`  ${x.날짜}(${RP_DOW[rpDow(x.날짜)]})`,`${x.작업자.length}명 ${x.작업자.join(', ')}${x.휴일?' / HOLIDAY':''}${x.시운전?' / SEA TRIAL':''}`]),['POL',f.해당.join(', ')],['하선일시',f.하선일시.replace('T',' ')],['적재일시',f.적재일시.replace('T',' ')],['메모',f.메모],['다음 수리 권고',f.권고],['일정 비고',d.비고]];
   z.file('작업메모.txt','\ufeff'+L.map(([k,v])=>`${k}: ${v||''}`).join('\r\n'));
   rpPhotos.forEach((p,i)=>z.file(`${String(i+1).padStart(2,'0')}_${rpSafe(p.kind)}_${rpSafe(p.by)}.jpg`,p.bytes));
   const u=URL.createObjectURL(await z.generateAsync({type:'blob'})),a=document.createElement('a');
