@@ -313,6 +313,13 @@ body{background:#F4F2EE}
 .cus-name{flex:1;font-size:14px;font-weight:600;color:#1c1c1e}
 .cus-step{width:44px;height:44px;border-radius:10px;border:1px solid #c7c7cc;background:#f2f2f7;font-size:22px;font-weight:700;color:#0E1F33;cursor:pointer;font-family:inherit}
 .cus-n{min-width:28px;text-align:center;font-size:18px;color:#0E1F33}
+.cus-foot{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.cus-act{min-height:52px;border-radius:12px;border:none;background:#0E1F33;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.cus-act.alt{background:#fff;color:#0E1F33;border:1.5px solid #0E1F33}
+.cus-act:disabled{opacity:.5}
+.cus-note{font-size:12px;color:#6e6e73;margin:8px 2px 0}
+.cus-q{padding:6px 10px;border-radius:8px;margin-bottom:4px;background:#f2f2f7;color:#3c3c43}
+.cus-q.wait{background:#fff7ed;color:#c2410c}.cus-q.err{background:#fde8ea;color:#c0182c}.cus-q.done{background:#e8f5e9;color:#1b6b33}
 .cus-out{white-space:pre-wrap;font-size:13px;background:#f2f2f7;border-radius:10px;padding:10px;margin:0;font-family:inherit;user-select:all}
 @media (prefers-color-scheme: dark){
  body{background:#0B1119;color:#E8EDF2}
@@ -346,6 +353,8 @@ body{background:#F4F2EE}
  .mt-btn{background:#2E2617;border-color:#8A6D35;color:#E3C88F}
  .cus-btn{background:#C9A86A;border-color:#C9A86A;color:#14110B}
  .cus-row{background:#1c1c1e;border-color:#3a3a3c}.cus-row.on{background:#2E2617;border-color:#C9A86A}
+ .cus-act{background:#C9A86A;color:#14110B}.cus-act.alt{background:transparent;color:#E3C88F;border-color:#C9A86A}.cus-note{color:#aeaeb2}
+ .cus-q{background:#2c2c2e;color:#f2f2f7}.cus-q.wait{background:#3A2616;color:#F0B27A}.cus-q.err{background:#3A1C22;color:#F08A9A}.cus-q.done{background:#16301F;color:#8FD9A8}
  .cus-grp{color:#C9A86A}.cus-name{color:#f2f2f7}.cus-step{background:#2c2c2e;border-color:#48484a;color:#E3C88F}.cus-n{color:#E3C88F}.cus-out{background:#2c2c2e;color:#f2f2f7}
  .prog{background:#26364A}.prog-t{color:#8FA3B8}
  .pg-btn{background:#17212D;color:#E8EDF2;border-color:#26364A}.pg-btn:disabled{color:#3A4A5C}
@@ -700,16 +709,23 @@ body{background:#F4F2EE}
   <div class="bs-handle"></div>
   <div class="bs-header"><h2 id="cusTitle">🛃 세관서류</h2><button class="bs-close" onclick="closeCustoms()" aria-label="닫기">✕</button></div>
   <div class="bs-body">
-    <div class="form-group" style="margin-top:0"><label for="cus_ship">선명</label><input type="text" class="form-input" id="cus_ship" list="cusShips" autocomplete="off" autocapitalize="characters" oninput="this.value=this.value.toUpperCase();document.getElementById('cusTitle').textContent='🛃 '+(this.value||'세관서류')"><datalist id="cusShips"></datalist></div>
+    <div class="form-group" style="margin-top:0"><label for="cus_ship">선명</label><input type="text" class="form-input" id="cus_ship" list="cusShips" autocomplete="off" autocapitalize="characters" oninput="this.value=this.value.toUpperCase();document.getElementById('cusTitle').textContent='🛃 '+(this.value||'세관서류');cusDrawQueue()"><datalist id="cusShips"></datalist></div>
     <div class="form-divider">품목 · 수량</div>
     <div id="cusItems"></div>
     <div class="form-group"><label for="cus_etc">기타 품목</label><input type="text" class="form-input" id="cus_etc" placeholder="예: VALVE SEAT 6"></div>
     <div class="form-divider">하선 · 적재</div>
     <div class="form-group"><label for="cus_down">하선한 날짜·시각</label><input type="datetime-local" class="form-input" id="cus_down" oninput="cusHint()"><div class="rp-hint" id="cus_downHint"></div></div>
     <div class="form-group"><label for="cus_up">적재한 날짜·시각</label><input type="datetime-local" class="form-input" id="cus_up" oninput="cusHint()"><div class="rp-hint" id="cus_upHint"></div></div>
-    <div id="cusOutBox" style="display:none"><div class="form-divider">Claude에게 보낼 글 (복사됨)</div><pre id="cusOut" class="cus-out"></pre></div>
+    <div class="form-divider">요청 상태</div>
+    <div id="cusQueue" aria-live="polite" style="font-size:13px;color:#5e5e63"></div>
+    <p class="cus-note">요청은 1시간마다 Claude가 처리합니다 (오류검증까지). 급하면 채팅에 "세관 처리해". 송신은 행님이 직접.</p>
   </div>
-  <div class="bs-footer"><button class="btn-blue" id="cusMake" onclick="makeCustoms()">🛃 세관서류 만들기</button></div>
+  <div class="bs-footer cus-foot">
+    <button class="cus-act" onclick="makeCustoms('하선서류')">🛃 하선서류 만들기</button>
+    <button class="cus-act alt" onclick="makeCustoms('하선완료')">✅ 하선 완료보고</button>
+    <button class="cus-act" onclick="makeCustoms('적재서류')">📦 적재서류 만들기</button>
+    <button class="cus-act alt" onclick="makeCustoms('적재완료')">✅ 적재 완료보고</button>
+  </div>
 </div>
 
 <!-- 리포트 자료 -->
@@ -2312,7 +2328,7 @@ function openCustoms(idx){
   const dl=rpEl('cusShips');dl.replaceChildren();[...new Set([...fbVessels.map(v=>v.선명),...ALL_DATA.map(x=>x.선명)].filter(Boolean))].sort().forEach(n=>{const o=document.createElement('option');o.value=n;dl.appendChild(o);});
   rpEl('cus_down').value=c.하선일시||'';rpEl('cus_up').value=c.적재일시||'';
   rpEl('cus_etc').value=c.기타||'';
-  cusDraw();cusHint();
+  cusDraw();cusHint();cusDrawQueue();
   openSheet('customsOverlay','customsSheet');
 }
 function closeCustoms(){closeSheet('customsOverlay','customsSheet');}
@@ -2325,27 +2341,45 @@ function cusText(c){
   L.push('저장·오류검증까지만, 송신은 내가 할게');
   return L.join('\n');
 }
-async function makeCustoms(){
+function cusRead(){
   const c={선명:rpEl('cus_ship').value.trim().toUpperCase(),품목:{},기타:rpEl('cus_etc').value.trim(),하선일시:rpEl('cus_down').value,적재일시:rpEl('cus_up').value};
-  Object.entries(cusQty).forEach(([k,n])=>{if(n>0)c.품목[k]=n;});
+  Object.entries(cusQty).forEach(([k,n])=>{if(n>0)c.품목[k]=n;});return c;
+}
+function cusQueueOf(name){return Object.entries(reportMap).filter(([id,v])=>id.startsWith('cusq_')&&v.선명===name).map(([id,v])=>({id,...v})).sort((a,b)=>(b.요청||'').localeCompare(a.요청||''));}
+function cusDrawQueue(){
+  const box=rpEl('cusQueue');if(!box)return;const name=rpEl('cus_ship').value.trim().toUpperCase();
+  const q=cusQueueOf(name).slice(0,6);box.replaceChildren();
+  if(!q.length){box.textContent='아직 요청 없음';return;}
+  q.forEach(x=>{const r=document.createElement('div');r.className='cus-q '+(x.상태==='대기'?'wait':x.상태==='오류'?'err':'done');
+    r.textContent=`${x.종류} · ${x.상태}${x.메모?' · '+x.메모:''} · ${x.요청?(t=>`${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`)(new Date(x.요청)):''}`;box.appendChild(r);});
+}
+async function makeCustoms(kind){
+  const c=cusRead();
   if(!c.선명){alert('선명을 넣어주세요.');return;}
-  if(!Object.keys(c.품목).length&&!c.기타){alert('품목 수량을 넣어주세요.');return;}
-  if(!c.하선일시&&!c.적재일시){alert('하선 또는 적재 날짜·시각을 넣어주세요.');return;}
+  if((kind==='하선서류'||kind==='적재서류')&&!Object.keys(c.품목).length&&!c.기타){alert('품목 수량을 넣어주세요.');return;}
+  if(kind.startsWith('하선')&&!c.하선일시){alert('하선 날짜·시각을 넣어주세요.');return;}
+  if(kind==='적재완료'&&!c.적재일시){alert('적재 날짜·시각을 넣어주세요.');return;}
   if(c.하선일시&&c.적재일시&&c.적재일시<c.하선일시){alert('적재 시각이 하선보다 빠릅니다. 확인해주세요.');return;}
+  if(cusQueueOf(c.선명).some(x=>x.종류===kind&&x.상태==='대기')){alert(`${c.선명} ${kind} 요청이 이미 대기 중입니다.`);return;}
   if(!navigator.onLine){alert('인터넷이 끊겨 있습니다.');return;}
-  const b=rpEl('cusMake');b.disabled=true;b.textContent='저장 중...';
+  if(!confirm(`${c.선명} ${kind} 요청할까요?\n(Claude가 오류검증까지 해두고, 송신은 행님이 합니다)`))return;
+  const btns=[...document.querySelectorAll('.cus-act')];btns.forEach(b=>b.disabled=true);
+  const now=new Date().toISOString();
   try{
     const same=c.선명===(cusCur.선명||'').toUpperCase();
-    if(same) await setDoc(doc(db,'reports',rpKey(cusCur)),{선명:cusCur.선명||'',선사:cusCur.선사||'',updatedAt:new Date().toISOString(),세관:{...c,요청:new Date().toISOString()}},{merge:true});
-    else await setDoc(doc(db,'reports','cus_'+c.선명.replace(/[\/]/g,'_')),{선명:c.선명,updatedAt:new Date().toISOString(),세관:{...c,요청:new Date().toISOString()}},{merge:true});
-    const t=cusText(c);let ok=false;
-    try{await navigator.clipboard.writeText(t);ok=true;}catch(e){}
-    rpEl('cusOut').textContent=t;rpEl('cusOutBox').style.display='block';
-    showToast(ok?'✅ 저장·복사됐습니다. Claude에게 붙여넣기':'✅ 저장됐습니다. 아래 글을 복사해주세요');
+    const base={선명:c.선명,updatedAt:now,세관:{...c,요청:now}};
+    if(same) await setDoc(doc(db,'reports',rpKey(cusCur)),{...base,선명:cusCur.선명||c.선명,선사:cusCur.선사||''},{merge:true});
+    else await setDoc(doc(db,'reports','cus_'+c.선명.replace(/[\/]/g,'_')),base,{merge:true});
+    let who='';try{who=localStorage.getItem('rpBy')||'';}catch(e){}
+    await setDoc(doc(db,'reports','cusq_'+Date.now()),{...c,종류:kind,상태:'대기',요청:now,요청자:who});
+    showToast(`✅ ${kind} 요청됐습니다`);
   }catch(e){rpFail(e);}
-  b.disabled=false;b.textContent='🛃 세관서류 만들기';
+  btns.forEach(b=>b.disabled=false);cusDrawQueue();
 }
-Object.assign(window,{openCustoms,closeCustoms,makeCustoms,cusHint});
+// Claude 처리용
+window.cusQueue=()=>Object.entries(reportMap).filter(([id,v])=>id.startsWith('cusq_')&&v.상태==='대기').map(([id,v])=>({id,...v})).sort((a,b)=>(a.요청||'').localeCompare(b.요청||''));
+window.cusMark=async(id,상태,메모)=>{await setDoc(doc(db,'reports',id),{상태,메모:메모||'',처리:new Date().toISOString()},{merge:true});return 'ok';};
+Object.assign(window,{openCustoms,closeCustoms,makeCustoms,cusHint,cusDrawQueue});
 function closeReport(){closeSheet('reportOverlay','reportSheet');}
 function rpFreeUrls(){rpPhotos.forEach(p=>URL.revokeObjectURL(p.url));rpPhotos=[];}
 async function loadPhotos(){
