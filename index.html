@@ -453,7 +453,7 @@ body{background:#F4F2EE}
   <button class="add" onclick="openAddModal()" aria-label="작업 추가">+</button>
   <button onclick="openVesselList()"><span class="ic">🚢</span>선박</button>
   <button id="navEdu" onclick="openEdu()"><span class="ic">📚</span>교육</button>
-  <button id="navCus" onclick="openCustoms()"><span class="ic">🛃</span>세관</button>
+  <button id="navCus" onclick="openCustoms()" style="display:none"><span class="ic">🛃</span>세관</button>
 </nav>
 
 <div class="pager" id="pager" style="display:none">
@@ -915,7 +915,7 @@ async function ctDel(){if(!confirm('이 연락처를 지울까요?'))return;CT=C
 if(new URLSearchParams(location.search).get('me')==='1'){try{localStorage.setItem('ct_me','1')}catch(e){}}
 try{if(localStorage.getItem('ct_me')==='1')document.getElementById('ctBtn').style.display='';}catch(e){}
 let _bt=0,_btT=null;function brandTap(){_bt++;clearTimeout(_btT);
-  if(_bt>=5){_bt=0;try{localStorage.setItem('ct_me','1')}catch(e){}document.getElementById('ctBtn').style.display='';alert('📇 감독 연락처 버튼이 켜졌습니다');return;}
+  if(_bt>=5){_bt=0;try{localStorage.setItem('ct_me','1');localStorage.setItem('cusOn','1');localStorage.removeItem('cusOff')}catch(e){}document.getElementById('ctBtn').style.display='';document.getElementById('navCus').style.display='';alert('📇 감독 연락처 · 🛃 세관 메뉴가 켜졌습니다');return;}
   _btT=setTimeout(()=>{if(_bt===1)location.reload();_bt=0;},700);}
 window.brandTap=brandTap;
 window.openCt=openCt;window.closeCt=closeCt;window.renderCt=renderCt;window.ctEdit=ctEdit;window.ctSave=ctSave;window.ctDel=ctDel;window.ctSetup=ctSetup;window.ctUnlock=ctUnlock;window.ctLock=ctLock;
@@ -2384,6 +2384,13 @@ async function makeCustoms(kind){
 window.cusQueue=()=>Object.entries(reportMap).filter(([id,v])=>id.startsWith('cusq_')&&v.상태==='대기').map(([id,v])=>({id,...v})).sort((a,b)=>(a.요청||'').localeCompare(b.요청||''));
 window.cusMark=async(id,상태,메모)=>{await setDoc(doc(db,'reports',id),{상태,메모:메모||'',처리:new Date().toISOString()},{merge:true});return 'ok';};
 Object.assign(window,{openCustoms,closeCustoms,makeCustoms,cusHint,cusDrawQueue});
+// 세관 메뉴: 이 기기에서 ?cus=on 으로 한 번 열면 켜짐, ?cus=off 로 끔
+(()=>{try{const q=new URLSearchParams(location.search).get('cus');
+  if(q==='on')localStorage.setItem('cusOn','1');if(q==='off'){localStorage.removeItem('cusOn');localStorage.setItem('cusOff','1');}if(q==='on')localStorage.removeItem('cusOff');
+  if(q){const u=new URL(location.href);u.searchParams.delete('cus');history.replaceState(null,'',u.pathname+u.search+u.hash);}
+  if((localStorage.getItem('cusOn')==='1'||localStorage.getItem('ct_me')==='1')&&localStorage.getItem('cusOff')!=='1')document.getElementById('navCus').style.display='';
+  if(q==='on')setTimeout(()=>showToast('🛃 이 기기에서 세관 메뉴 켜짐'),800);
+}catch(e){}})();
 function closeReport(){closeSheet('reportOverlay','reportSheet');}
 function rpFreeUrls(){rpPhotos.forEach(p=>URL.revokeObjectURL(p.url));rpPhotos=[];}
 async function loadPhotos(){
