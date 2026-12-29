@@ -2283,8 +2283,7 @@ function drawMiss(){
 const rpHM=v=>v?v.slice(11,16).replace(':',''):'';
 function rpMinus30(v){if(!v)return'';const t=new Date(v);t.setMinutes(t.getMinutes()-30);return String(t.getHours()).padStart(2,'0')+String(t.getMinutes()).padStart(2,'0');}
 // ── 세관서류 (하선·적재) ──
-const CUS_COMMON=['FUEL VALVE','FUEL INJECTION VALVE','NOZZLE TIP','SPINDLE GUIDE','VALVE SPINDLE','VALVE SEAT','NON RETURN VALVE','PNEUMATIC VALVE','MOTOR'];
-const CUS_GROUPS=[['주기',['GOVERNOR','PUMP','M/E NOZZLE (BODY)',...CUS_COMMON]],['발전기',['GOVERNOR','F.O PUMP','G/E NOZZLE (BODY)',...CUS_COMMON]]];
+const CUS_GROUPS=[['주기',['GOVERNOR','PUMP','M/E NOZZLE (BODY)']],['발전기',['GOVERNOR','F.O PUMP','G/E NOZZLE (BODY)']]];
 let cusCur=null,cusQty={};
 function cusDraw(){
   const g=rpEl('cusItems');g.replaceChildren();
