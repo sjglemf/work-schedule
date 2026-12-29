@@ -311,7 +311,7 @@ body{background:#F4F2EE}
 .cus-row{display:flex;align-items:center;gap:8px;padding:4px 10px;border:1px solid #e5e5ea;border-radius:12px;margin-bottom:6px;background:#fff}
 .cus-row.on{border-color:#0E1F33;background:#eef2f7}
 .cus-name{flex:1;font-size:14px;font-weight:600;color:#1c1c1e}
-.cus-step{width:44px;height:44px;border-radius:10px;border:1px solid #c7c7cc;background:#f2f2f7;font-size:22px;font-weight:700;color:#0E1F33;cursor:pointer;font-family:inherit}
+.cus-step{touch-action:manipulation;width:44px;height:44px;border-radius:10px;border:1px solid #c7c7cc;background:#f2f2f7;font-size:22px;font-weight:700;color:#0E1F33;cursor:pointer;font-family:inherit}
 .cus-n{min-width:28px;text-align:center;font-size:18px;color:#0E1F33}
 .cus-foot{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
 .cus-act{min-height:52px;border-radius:12px;border:none;background:#0E1F33;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
@@ -2309,8 +2309,8 @@ function cusDraw(){
    list.forEach(item=>{
     const k=grp+' '+item,n=cusQty[k]||0,row=document.createElement('div');row.className='cus-row'+(n?' on':'');
     const lab=document.createElement('span');lab.className='cus-name';lab.textContent=item;
-    const mk=(t,dv,al)=>{const b=document.createElement('button');b.type='button';b.className='cus-step';b.textContent=t;b.setAttribute('aria-label',k+' '+al);b.onclick=()=>{cusQty[k]=Math.max(0,(cusQty[k]||0)+dv);cusDraw();};return b;};
     const v=document.createElement('b');v.className='cus-n';v.textContent=n;v.setAttribute('aria-live','polite');
+    const mk=(t,dv,al)=>{const b=document.createElement('button');b.type='button';b.className='cus-step';b.textContent=t;b.setAttribute('aria-label',k+' '+al);b.onclick=()=>{const n2=Math.max(0,(cusQty[k]||0)+dv);cusQty[k]=n2;v.textContent=n2;row.classList.toggle('on',n2>0);};return b;};
     row.append(lab,mk('−',-1,'빼기'),v,mk('+',1,'더하기'));g.appendChild(row);
    });
   });
