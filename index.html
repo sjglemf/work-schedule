@@ -307,9 +307,10 @@ body{background:#F4F2EE}
 .side-btns .rp-btn,.mt-btn{flex:1;min-height:38px;min-width:76px;flex-direction:row;gap:3px;font-size:12px;font-weight:700;border-radius:9px;padding:4px 8px;white-space:nowrap;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
 .mt-btn{background:#F6EEDD;border:1px solid #C9A86A;color:#8A6D35}
 .cus-btn{flex:1;min-height:38px;min-width:76px;display:flex;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;border-radius:9px;padding:4px 8px;white-space:nowrap;cursor:pointer;font-family:inherit;background:#0E1F33;border:1px solid #0E1F33;color:#fff}
-.cus-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e5e5ea;border-radius:12px;margin-bottom:6px;background:#fff}
+.cus-grp{font-size:14px;font-weight:800;color:#0E1F33;margin:10px 2px 6px}
+.cus-row{display:flex;align-items:center;gap:8px;padding:4px 10px;border:1px solid #e5e5ea;border-radius:12px;margin-bottom:6px;background:#fff}
 .cus-row.on{border-color:#0E1F33;background:#eef2f7}
-.cus-name{flex:1;font-size:15px;font-weight:600;color:#1c1c1e}
+.cus-name{flex:1;font-size:14px;font-weight:600;color:#1c1c1e}
 .cus-step{width:44px;height:44px;border-radius:10px;border:1px solid #c7c7cc;background:#f2f2f7;font-size:22px;font-weight:700;color:#0E1F33;cursor:pointer;font-family:inherit}
 .cus-n{min-width:28px;text-align:center;font-size:18px;color:#0E1F33}
 .cus-out{white-space:pre-wrap;font-size:13px;background:#f2f2f7;border-radius:10px;padding:10px;margin:0;font-family:inherit;user-select:all}
@@ -345,7 +346,7 @@ body{background:#F4F2EE}
  .mt-btn{background:#2E2617;border-color:#8A6D35;color:#E3C88F}
  .cus-btn{background:#C9A86A;border-color:#C9A86A;color:#14110B}
  .cus-row{background:#1c1c1e;border-color:#3a3a3c}.cus-row.on{background:#2E2617;border-color:#C9A86A}
- .cus-name{color:#f2f2f7}.cus-step{background:#2c2c2e;border-color:#48484a;color:#E3C88F}.cus-n{color:#E3C88F}.cus-out{background:#2c2c2e;color:#f2f2f7}
+ .cus-grp{color:#C9A86A}.cus-name{color:#f2f2f7}.cus-step{background:#2c2c2e;border-color:#48484a;color:#E3C88F}.cus-n{color:#E3C88F}.cus-out{background:#2c2c2e;color:#f2f2f7}
  .prog{background:#26364A}.prog-t{color:#8FA3B8}
  .pg-btn{background:#17212D;color:#E8EDF2;border-color:#26364A}.pg-btn:disabled{color:#3A4A5C}
  .pg-info,.info-bar span{color:#8FA3B8}
@@ -2282,16 +2283,20 @@ function drawMiss(){
 const rpHM=v=>v?v.slice(11,16).replace(':',''):'';
 function rpMinus30(v){if(!v)return'';const t=new Date(v);t.setMinutes(t.getMinutes()-30);return String(t.getHours()).padStart(2,'0')+String(t.getMinutes()).padStart(2,'0');}
 // ── 세관서류 (하선·적재) ──
-const CUS_ITEMS=[['주기 가바나','GOVERNOR'],['발전기 가바나','GOVERNOR'],['주기 펌프','PUMP'],['발전기 펌프','F.O PUMP'],['주기 노즐','M/E NOZZLE'],['발전기 노즐','G/E NOZZLE']];
+const CUS_COMMON=['FUEL VALVE','FUEL INJECTION VALVE','NOZZLE TIP','SPINDLE GUIDE','VALVE SPINDLE','VALVE SEAT','NON RETURN VALVE','PNEUMATIC VALVE','MOTOR'];
+const CUS_GROUPS=[['주기',['GOVERNOR','PUMP','M/E NOZZLE (BODY)',...CUS_COMMON]],['발전기',['GOVERNOR','F.O PUMP','G/E NOZZLE (BODY)',...CUS_COMMON]]];
 let cusCur=null,cusQty={};
 function cusDraw(){
   const g=rpEl('cusItems');g.replaceChildren();
-  CUS_ITEMS.forEach(([k])=>{
-    const n=cusQty[k]||0,row=document.createElement('div');row.className='cus-row'+(n?' on':'');
-    const lab=document.createElement('span');lab.className='cus-name';lab.textContent=k;
+  CUS_GROUPS.forEach(([grp,list])=>{
+   const h=document.createElement('div');h.className='cus-grp';h.textContent=grp==='주기'?'주기 (M/E)':'발전기 (G/E)';g.appendChild(h);
+   list.forEach(item=>{
+    const k=grp+' '+item,n=cusQty[k]||0,row=document.createElement('div');row.className='cus-row'+(n?' on':'');
+    const lab=document.createElement('span');lab.className='cus-name';lab.textContent=item;
     const mk=(t,dv,al)=>{const b=document.createElement('button');b.type='button';b.className='cus-step';b.textContent=t;b.setAttribute('aria-label',k+' '+al);b.onclick=()=>{cusQty[k]=Math.max(0,(cusQty[k]||0)+dv);cusDraw();};return b;};
     const v=document.createElement('b');v.className='cus-n';v.textContent=n;v.setAttribute('aria-live','polite');
     row.append(lab,mk('−',-1,'빼기'),v,mk('+',1,'더하기'));g.appendChild(row);
+   });
   });
 }
 function cusHint(){
