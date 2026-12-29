@@ -700,7 +700,8 @@ body{background:#F4F2EE}
   <div class="bs-handle"></div>
   <div class="bs-header"><h2 id="cusTitle">🛃 세관서류</h2><button class="bs-close" onclick="closeCustoms()" aria-label="닫기">✕</button></div>
   <div class="bs-body">
-    <div class="form-divider" style="margin-top:0">품목 · 수량</div>
+    <div class="form-group" style="margin-top:0"><label for="cus_ship">선명</label><input type="text" class="form-input" id="cus_ship" list="cusShips" autocomplete="off" autocapitalize="characters" oninput="this.value=this.value.toUpperCase();document.getElementById('cusTitle').textContent='🛃 '+(this.value||'세관서류')"><datalist id="cusShips"></datalist></div>
+    <div class="form-divider">품목 · 수량</div>
     <div id="cusItems"></div>
     <div class="form-group"><label for="cus_etc">기타 품목</label><input type="text" class="form-input" id="cus_etc" placeholder="예: VALVE SEAT 6"></div>
     <div class="form-divider">하선 · 적재</div>
@@ -2307,7 +2308,8 @@ function openCustoms(idx){
   const d=filtered[idx];if(!d)return;
   cusCur=d;const c=(reportMap[rpKey(d)]||{}).세관||{};
   cusQty={...(c.품목||{})};
-  rpEl('cusTitle').textContent='🛃 '+(d.선명||'세관서류');
+  rpEl('cusTitle').textContent='🛃 '+(d.선명||'세관서류');rpEl('cus_ship').value=d.선명||'';
+  const dl=rpEl('cusShips');dl.replaceChildren();[...new Set([...fbVessels.map(v=>v.선명),...ALL_DATA.map(x=>x.선명)].filter(Boolean))].sort().forEach(n=>{const o=document.createElement('option');o.value=n;dl.appendChild(o);});
   rpEl('cus_down').value=c.하선일시||'';rpEl('cus_up').value=c.적재일시||'';
   rpEl('cus_etc').value=c.기타||'';
   cusDraw();cusHint();
@@ -2317,22 +2319,25 @@ function closeCustoms(){closeSheet('customsOverlay','customsSheet');}
 function cusText(c){
   const items=Object.entries(c.품목).filter(([,n])=>n>0).map(([k,n])=>`${k} ${n}`);
   if(c.기타)items.push(c.기타);
-  const L=[`${cusCur.선명} 세관서류 만들어줘`,`품목: ${items.join(', ')}`];
+  const L=[`${c.선명} 세관서류 만들어줘`,`품목: ${items.join(', ')}`];
   if(c.하선일시)L.push(`하선: ${c.하선일시.replace('T',' ')} (이행 ${rpMinus30(c.하선일시)} / 완료 ${rpHM(c.하선일시)})`);
   if(c.적재일시)L.push(`적재: ${c.적재일시.replace('T',' ')} (완료 ${rpHM(c.적재일시)})`);
   L.push('저장·오류검증까지만, 송신은 내가 할게');
   return L.join('\n');
 }
 async function makeCustoms(){
-  const c={품목:{},기타:rpEl('cus_etc').value.trim(),하선일시:rpEl('cus_down').value,적재일시:rpEl('cus_up').value};
+  const c={선명:rpEl('cus_ship').value.trim().toUpperCase(),품목:{},기타:rpEl('cus_etc').value.trim(),하선일시:rpEl('cus_down').value,적재일시:rpEl('cus_up').value};
   Object.entries(cusQty).forEach(([k,n])=>{if(n>0)c.품목[k]=n;});
+  if(!c.선명){alert('선명을 넣어주세요.');return;}
   if(!Object.keys(c.품목).length&&!c.기타){alert('품목 수량을 넣어주세요.');return;}
   if(!c.하선일시&&!c.적재일시){alert('하선 또는 적재 날짜·시각을 넣어주세요.');return;}
   if(c.하선일시&&c.적재일시&&c.적재일시<c.하선일시){alert('적재 시각이 하선보다 빠릅니다. 확인해주세요.');return;}
   if(!navigator.onLine){alert('인터넷이 끊겨 있습니다.');return;}
   const b=rpEl('cusMake');b.disabled=true;b.textContent='저장 중...';
   try{
-    await setDoc(doc(db,'reports',rpKey(cusCur)),{선명:cusCur.선명||'',선사:cusCur.선사||'',updatedAt:new Date().toISOString(),세관:{...c,요청:new Date().toISOString()}},{merge:true});
+    const same=c.선명===(cusCur.선명||'').toUpperCase();
+    if(same) await setDoc(doc(db,'reports',rpKey(cusCur)),{선명:cusCur.선명||'',선사:cusCur.선사||'',updatedAt:new Date().toISOString(),세관:{...c,요청:new Date().toISOString()}},{merge:true});
+    else await setDoc(doc(db,'reports','cus_'+c.선명.replace(/[\/]/g,'_')),{선명:c.선명,updatedAt:new Date().toISOString(),세관:{...c,요청:new Date().toISOString()}},{merge:true});
     const t=cusText(c);let ok=false;
     try{await navigator.clipboard.writeText(t);ok=true;}catch(e){}
     rpEl('cusOut').textContent=t;rpEl('cusOutBox').style.display='block';
