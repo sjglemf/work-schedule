@@ -306,6 +306,13 @@ body{background:#F4F2EE}
 .side-btns>span{justify-content:center;padding:5px 10px!important}
 .side-btns .rp-btn,.mt-btn{flex:1;min-height:38px;min-width:76px;flex-direction:row;gap:3px;font-size:12px;font-weight:700;border-radius:9px;padding:4px 8px;white-space:nowrap;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center}
 .mt-btn{background:#F6EEDD;border:1px solid #C9A86A;color:#8A6D35}
+.cus-btn{flex:1;min-height:38px;min-width:76px;display:flex;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700;border-radius:9px;padding:4px 8px;white-space:nowrap;cursor:pointer;font-family:inherit;background:#0E1F33;border:1px solid #0E1F33;color:#fff}
+.cus-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e5e5ea;border-radius:12px;margin-bottom:6px;background:#fff}
+.cus-row.on{border-color:#0E1F33;background:#eef2f7}
+.cus-name{flex:1;font-size:15px;font-weight:600;color:#1c1c1e}
+.cus-step{width:44px;height:44px;border-radius:10px;border:1px solid #c7c7cc;background:#f2f2f7;font-size:22px;font-weight:700;color:#0E1F33;cursor:pointer;font-family:inherit}
+.cus-n{min-width:28px;text-align:center;font-size:18px;color:#0E1F33}
+.cus-out{white-space:pre-wrap;font-size:13px;background:#f2f2f7;border-radius:10px;padding:10px;margin:0;font-family:inherit;user-select:all}
 @media (prefers-color-scheme: dark){
  body{background:#0B1119;color:#E8EDF2}
  .search-bar,.info-bar,.pager{background:#0B1119}
@@ -336,6 +343,9 @@ body{background:#F4F2EE}
  .s-연기{background:#3A2616;color:#F0B27A}.s-캔슬{background:#3A1C22;color:#F08A9A}
  .rp-btn{background:transparent!important;border-color:#C9A86A!important;color:#C9A86A!important}
  .mt-btn{background:#2E2617;border-color:#8A6D35;color:#E3C88F}
+ .cus-btn{background:#C9A86A;border-color:#C9A86A;color:#14110B}
+ .cus-row{background:#1c1c1e;border-color:#3a3a3c}.cus-row.on{background:#2E2617;border-color:#C9A86A}
+ .cus-name{color:#f2f2f7}.cus-step{background:#2c2c2e;border-color:#48484a;color:#E3C88F}.cus-n{color:#E3C88F}.cus-out{background:#2c2c2e;color:#f2f2f7}
  .prog{background:#26364A}.prog-t{color:#8FA3B8}
  .pg-btn{background:#17212D;color:#E8EDF2;border-color:#26364A}.pg-btn:disabled{color:#3A4A5C}
  .pg-info,.info-bar span{color:#8FA3B8}
@@ -683,15 +693,29 @@ body{background:#F4F2EE}
   </div>
 </div>
 
+<!-- 세관서류 -->
+<div class="overlay" id="customsOverlay" onclick="closeCustoms()"></div>
+<div class="bottom-sheet" id="customsSheet">
+  <div class="bs-handle"></div>
+  <div class="bs-header"><h2 id="cusTitle">🛃 세관서류</h2><button class="bs-close" onclick="closeCustoms()" aria-label="닫기">✕</button></div>
+  <div class="bs-body">
+    <div class="form-divider" style="margin-top:0">품목 · 수량</div>
+    <div id="cusItems"></div>
+    <div class="form-group"><label for="cus_etc">기타 품목</label><input type="text" class="form-input" id="cus_etc" placeholder="예: VALVE SEAT 6"></div>
+    <div class="form-divider">하선 · 적재</div>
+    <div class="form-group"><label for="cus_down">하선한 날짜·시각</label><input type="datetime-local" class="form-input" id="cus_down" oninput="cusHint()"><div class="rp-hint" id="cus_downHint"></div></div>
+    <div class="form-group"><label for="cus_up">적재한 날짜·시각</label><input type="datetime-local" class="form-input" id="cus_up" oninput="cusHint()"><div class="rp-hint" id="cus_upHint"></div></div>
+    <div id="cusOutBox" style="display:none"><div class="form-divider">Claude에게 보낼 글 (복사됨)</div><pre id="cusOut" class="cus-out"></pre></div>
+  </div>
+  <div class="bs-footer"><button class="btn-blue" id="cusMake" onclick="makeCustoms()">🛃 세관서류 만들기</button></div>
+</div>
+
 <!-- 리포트 자료 -->
 <div class="overlay" id="reportOverlay" onclick="closeReport()"></div>
 <div class="bottom-sheet" id="reportSheet">
   <div class="bs-handle"></div>
   <div class="bs-header"><h2 id="rpTitle">📄 리포트 자료</h2><button class="bs-close" onclick="closeReport()">✕</button></div>
   <div class="bs-body">
-    <div class="form-divider" style="margin-top:0">세관 (하선·적재 신고)</div>
-    <div class="form-group"><label for="rp_down">하선한 날짜·시각</label><input type="datetime-local" class="form-input" id="rp_down" oninput="rpCusHint()"><div class="rp-hint" id="rp_downHint"></div></div>
-    <div class="form-group"><label for="rp_up">적재한 날짜·시각</label><input type="datetime-local" class="form-input" id="rp_up" oninput="rpCusHint()"><div class="rp-hint" id="rp_upHint"></div></div>
     <div id="rpPrev"></div>
     <div class="form-group"><label>올리는 사람<span class="req">*</span></label><div class="check-grid" id="rpBy"></div></div>
     <div class="form-divider">공정간 · 명판 사진</div>
@@ -1048,6 +1072,7 @@ function updateChips(){
   });
 }
 
+const SHOW_DDAY=false; // 디데이 잠시 숨김
 function makeDdayBlock(label, bg, textColor, basis){
   if(!label||!bg) return '';
   const basisHtml=basis?'<span style="font-size:11px;font-weight:700;line-height:1;margin-bottom:2px;opacity:.9">'+basis+'</span>':'';
@@ -1141,7 +1166,8 @@ function renderList(){
       </div>
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;margin-top:4px">
           <div class="side-btns">
-            ${ddayBlock}
+            ${SHOW_DDAY?ddayBlock:''}
+            <button class="cus-btn" onclick="openCustoms(${start+i})" aria-label="세관서류 만들기">🛃 세관서류</button>
             <button class="mt-btn" onclick="openMTIdx(${start+i})" aria-label="마린트래픽에서 배 위치 보기">📍 배위치</button>
             <button class="rp-btn" onclick="openReport(${start+i})" aria-label="리포트">📄 리포트</button>
           </div>
@@ -2164,7 +2190,6 @@ async function openReport(idx){
   const first=Object.keys(rpDays).sort()[0]||d.날짜||localDateStr();
   rpMonth=/^\d{4}-\d{2}/.test(first)?first.slice(0,7):localDateStr().slice(0,7);
   rpEl('rp_memo').value=m.메모||'';rpEl('rp_next').value=m.권고||'';
-  rpEl('rp_down').value=m.하선일시||'';rpEl('rp_up').value=m.적재일시||'';rpCusHint();
   rpPhotos.forEach(p=>URL.revokeObjectURL(p.url));rpPhotos=[];rpPhotosReady=false;
   rpEl('rpPrev').innerHTML=adviceBox(d.선명,rpKey(d),d.날짜);
   drawCal();drawDays();
@@ -2256,12 +2281,62 @@ function drawMiss(){
 // 하선: 이행 = 하선 30분 전, 완료 = 하선 시각 / 적재: 완료만
 const rpHM=v=>v?v.slice(11,16).replace(':',''):'';
 function rpMinus30(v){if(!v)return'';const t=new Date(v);t.setMinutes(t.getMinutes()-30);return String(t.getHours()).padStart(2,'0')+String(t.getMinutes()).padStart(2,'0');}
-function rpCusHint(){
-  const d=rpEl('rp_down').value,u=rpEl('rp_up').value;
-  rpEl('rp_downHint').textContent=d?`이행 ${rpMinus30(d)} → 완료 ${rpHM(d)}`:'';
-  rpEl('rp_upHint').textContent=u?`적재 완료 ${rpHM(u)}`:'';
+// ── 세관서류 (하선·적재) ──
+const CUS_ITEMS=[['주기 가바나','GOVERNOR'],['발전기 가바나','GOVERNOR'],['주기 펌프','PUMP'],['발전기 펌프','F.O PUMP'],['주기 노즐','M/E NOZZLE'],['발전기 노즐','G/E NOZZLE']];
+let cusCur=null,cusQty={};
+function cusDraw(){
+  const g=rpEl('cusItems');g.replaceChildren();
+  CUS_ITEMS.forEach(([k])=>{
+    const n=cusQty[k]||0,row=document.createElement('div');row.className='cus-row'+(n?' on':'');
+    const lab=document.createElement('span');lab.className='cus-name';lab.textContent=k;
+    const mk=(t,dv,al)=>{const b=document.createElement('button');b.type='button';b.className='cus-step';b.textContent=t;b.setAttribute('aria-label',k+' '+al);b.onclick=()=>{cusQty[k]=Math.max(0,(cusQty[k]||0)+dv);cusDraw();};return b;};
+    const v=document.createElement('b');v.className='cus-n';v.textContent=n;v.setAttribute('aria-live','polite');
+    row.append(lab,mk('−',-1,'빼기'),v,mk('+',1,'더하기'));g.appendChild(row);
+  });
 }
-window.rpCusHint=rpCusHint;
+function cusHint(){
+  const d=rpEl('cus_down').value,u=rpEl('cus_up').value;
+  rpEl('cus_downHint').textContent=d?`이행 ${rpMinus30(d)} → 완료 ${rpHM(d)}`:'';
+  rpEl('cus_upHint').textContent=u?`적재 완료 ${rpHM(u)}`:'';
+}
+function openCustoms(idx){
+  const d=filtered[idx];if(!d)return;
+  cusCur=d;const c=(reportMap[rpKey(d)]||{}).세관||{};
+  cusQty={...(c.품목||{})};
+  rpEl('cusTitle').textContent='🛃 '+(d.선명||'세관서류');
+  rpEl('cus_down').value=c.하선일시||'';rpEl('cus_up').value=c.적재일시||'';
+  rpEl('cus_etc').value=c.기타||'';
+  cusDraw();cusHint();
+  openSheet('customsOverlay','customsSheet');
+}
+function closeCustoms(){closeSheet('customsOverlay','customsSheet');}
+function cusText(c){
+  const items=Object.entries(c.품목).filter(([,n])=>n>0).map(([k,n])=>`${k} ${n}`);
+  if(c.기타)items.push(c.기타);
+  const L=[`${cusCur.선명} 세관서류 만들어줘`,`품목: ${items.join(', ')}`];
+  if(c.하선일시)L.push(`하선: ${c.하선일시.replace('T',' ')} (이행 ${rpMinus30(c.하선일시)} / 완료 ${rpHM(c.하선일시)})`);
+  if(c.적재일시)L.push(`적재: ${c.적재일시.replace('T',' ')} (완료 ${rpHM(c.적재일시)})`);
+  L.push('저장·오류검증까지만, 송신은 내가 할게');
+  return L.join('\n');
+}
+async function makeCustoms(){
+  const c={품목:{},기타:rpEl('cus_etc').value.trim(),하선일시:rpEl('cus_down').value,적재일시:rpEl('cus_up').value};
+  Object.entries(cusQty).forEach(([k,n])=>{if(n>0)c.품목[k]=n;});
+  if(!Object.keys(c.품목).length&&!c.기타){alert('품목 수량을 넣어주세요.');return;}
+  if(!c.하선일시&&!c.적재일시){alert('하선 또는 적재 날짜·시각을 넣어주세요.');return;}
+  if(c.하선일시&&c.적재일시&&c.적재일시<c.하선일시){alert('적재 시각이 하선보다 빠릅니다. 확인해주세요.');return;}
+  if(!navigator.onLine){alert('인터넷이 끊겨 있습니다.');return;}
+  const b=rpEl('cusMake');b.disabled=true;b.textContent='저장 중...';
+  try{
+    await setDoc(doc(db,'reports',rpKey(cusCur)),{선명:cusCur.선명||'',선사:cusCur.선사||'',updatedAt:new Date().toISOString(),세관:{...c,요청:new Date().toISOString()}},{merge:true});
+    const t=cusText(c);let ok=false;
+    try{await navigator.clipboard.writeText(t);ok=true;}catch(e){}
+    rpEl('cusOut').textContent=t;rpEl('cusOutBox').style.display='block';
+    showToast(ok?'✅ 저장·복사됐습니다. Claude에게 붙여넣기':'✅ 저장됐습니다. 아래 글을 복사해주세요');
+  }catch(e){rpFail(e);}
+  b.disabled=false;b.textContent='🛃 세관서류 만들기';
+}
+Object.assign(window,{openCustoms,closeCustoms,makeCustoms,cusHint});
 function closeReport(){closeSheet('reportOverlay','reportSheet');}
 function rpFreeUrls(){rpPhotos.forEach(p=>URL.revokeObjectURL(p.url));rpPhotos=[];}
 async function loadPhotos(){
@@ -2338,7 +2413,7 @@ async function removePhoto(p){
     if(rpCur===cur){URL.revokeObjectURL(p.url);rpPhotos=rpPhotos.filter(x=>x!==p);drawPhotos();}
   }catch(e){rpFail(e);}
 }
-function rpForm(){return {작업일:Object.keys(rpDays).sort().map(k=>({날짜:k,작업자:[...rpDays[k].who],시운전:rpDays[k].sea,휴일:rpDays[k].hol})),해당:rpPicked('rpTags'),메모:rpEl('rp_memo').value.trim(),권고:rpEl('rp_next').value.trim(),하선일시:rpEl('rp_down').value,적재일시:rpEl('rp_up').value};}
+function rpForm(){return {작업일:Object.keys(rpDays).sort().map(k=>({날짜:k,작업자:[...rpDays[k].who],시운전:rpDays[k].sea,휴일:rpDays[k].hol})),해당:rpPicked('rpTags'),메모:rpEl('rp_memo').value.trim(),권고:rpEl('rp_next').value.trim()};}
 async function saveReport(){
   const f=rpForm();
   if(!f.작업일.length){alert('작업한 날을 달력에서 눌러주세요.');return;}
@@ -2360,7 +2435,7 @@ async function downloadReport(){
   const want=reportMap[rpKey(rpCur)]?.사진수||0;
   if(rpPhotos.length<want&&!confirm(`사진 ${want}장 중 ${rpPhotos.length}장만 불러왔습니다. 그래도 받을까요?`))return;
   const d=rpCur,f=rpForm(),vm=getVesselMaster(d.선명)||{},z=new JSZip();
-  const L=[['선명',d.선명],['선사',d.선사||vm.선사],['IMO',vm.imo||d.imo],['조선소/장소',d.장소],['메인엔진',vm.메인엔진||d.메인엔진],['메인GOV',vm.메인GOV||d.메인GOV],['메인작업',d.메인작업],['발전기',vm.발전기||d.발전기],['발전기GOV',vm.발전기GOV||d.발전기GOV],['발전기작업',d.발전기작업],['작업일',f.작업일.length?`${f.작업일.length}일`:''],...f.작업일.map(x=>[`  ${x.날짜}(${RP_DOW[rpDow(x.날짜)]})`,`${x.작업자.length}명 ${x.작업자.join(', ')}${x.휴일?' / HOLIDAY':''}${x.시운전?' / SEA TRIAL':''}`]),['POL',f.해당.join(', ')],['하선일시',f.하선일시.replace('T',' ')],['적재일시',f.적재일시.replace('T',' ')],['메모',f.메모],['다음 수리 권고',f.권고],['일정 비고',d.비고]];
+  const L=[['선명',d.선명],['선사',d.선사||vm.선사],['IMO',vm.imo||d.imo],['조선소/장소',d.장소],['메인엔진',vm.메인엔진||d.메인엔진],['메인GOV',vm.메인GOV||d.메인GOV],['메인작업',d.메인작업],['발전기',vm.발전기||d.발전기],['발전기GOV',vm.발전기GOV||d.발전기GOV],['발전기작업',d.발전기작업],['작업일',f.작업일.length?`${f.작업일.length}일`:''],...f.작업일.map(x=>[`  ${x.날짜}(${RP_DOW[rpDow(x.날짜)]})`,`${x.작업자.length}명 ${x.작업자.join(', ')}${x.휴일?' / HOLIDAY':''}${x.시운전?' / SEA TRIAL':''}`]),['POL',f.해당.join(', ')],['메모',f.메모],['다음 수리 권고',f.권고],['일정 비고',d.비고]];
   z.file('작업메모.txt','\ufeff'+L.map(([k,v])=>`${k}: ${v||''}`).join('\r\n'));
   rpPhotos.forEach((p,i)=>z.file(`${String(i+1).padStart(2,'0')}_${rpSafe(p.kind)}_${rpSafe(p.by)}.jpg`,p.bytes));
   const u=URL.createObjectURL(await z.generateAsync({type:'blob'})),a=document.createElement('a');
