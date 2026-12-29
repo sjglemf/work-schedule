@@ -689,6 +689,9 @@ body{background:#F4F2EE}
   <div class="bs-handle"></div>
   <div class="bs-header"><h2 id="rpTitle">📄 리포트 자료</h2><button class="bs-close" onclick="closeReport()">✕</button></div>
   <div class="bs-body">
+    <div class="form-divider" style="margin-top:0">세관 (하선·적재 신고)</div>
+    <div class="form-group"><label for="rp_down">하선한 날짜·시각</label><input type="datetime-local" class="form-input" id="rp_down" oninput="rpCusHint()"><div class="rp-hint" id="rp_downHint"></div></div>
+    <div class="form-group"><label for="rp_up">적재한 날짜·시각</label><input type="datetime-local" class="form-input" id="rp_up" oninput="rpCusHint()"><div class="rp-hint" id="rp_upHint"></div></div>
     <div id="rpPrev"></div>
     <div class="form-group"><label>올리는 사람<span class="req">*</span></label><div class="check-grid" id="rpBy"></div></div>
     <div class="form-divider">공정간 · 명판 사진</div>
@@ -699,9 +702,6 @@ body{background:#F4F2EE}
     <div class="form-group"><label>작업한 날을 모두 눌러주세요<span class="req">*</span></label><div class="cal-wrap" id="rpCal" style="width:100%;margin-top:0"></div></div>
     <div id="rpDays"></div>
     <div class="form-group"><label>POL에서 작업했으면 눌러주세요</label><div class="check-grid" id="rpTags"></div></div>
-    <div class="form-divider">세관 (하선·적재 신고)</div>
-    <div class="form-group"><label for="rp_down">하선한 날짜·시각</label><input type="datetime-local" class="form-input" id="rp_down" oninput="rpCusHint()"><div class="rp-hint" id="rp_downHint"></div></div>
-    <div class="form-group"><label for="rp_up">적재한 날짜·시각</label><input type="datetime-local" class="form-input" id="rp_up" oninput="rpCusHint()"><div class="rp-hint" id="rp_upHint"></div></div>
     <div class="form-group"><label for="rp_memo">메모</label><textarea class="form-input" id="rp_memo" rows="4" placeholder="부품, 특이사항을 적어주세요. 수리한 건 수리라고 적어주세요." oninput="drawMiss()"></textarea></div>
     <div class="form-group"><label for="rp_next">다음 수리 때 권고사항</label><textarea class="form-input" id="rp_next" rows="2" placeholder="예: NO.1, 2 G/E 펌프 하우징 교환 필요"></textarea></div>
     <button id="rpMake" onclick="makeReport()" style="display:none;width:100%;background:#1c1c1e;border:none;border-radius:14px;padding:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer;margin-bottom:10px">📄 리포트 만들기</button>
