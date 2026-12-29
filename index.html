@@ -453,6 +453,7 @@ body{background:#F4F2EE}
   <button class="add" onclick="openAddModal()" aria-label="작업 추가">+</button>
   <button onclick="openVesselList()"><span class="ic">🚢</span>선박</button>
   <button id="navEdu" onclick="openEdu()"><span class="ic">📚</span>교육</button>
+  <button id="navCus" onclick="openCustoms()"><span class="ic">🛃</span>세관</button>
 </nav>
 
 <div class="pager" id="pager" style="display:none">
@@ -1093,7 +1094,7 @@ function updateChips(){
   });
 }
 
-const SHOW_DDAY=false; // 디데이 잠시 숨김
+const SHOW_DDAY=true;
 function makeDdayBlock(label, bg, textColor, basis){
   if(!label||!bg) return '';
   const basisHtml=basis?'<span style="font-size:11px;font-weight:700;line-height:1;margin-bottom:2px;opacity:.9">'+basis+'</span>':'';
@@ -1188,7 +1189,6 @@ function renderList(){
         <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;margin-top:4px">
           <div class="side-btns">
             ${SHOW_DDAY?ddayBlock:''}
-            <button class="cus-btn" onclick="openCustoms(${start+i})" aria-label="세관서류 만들기">🛃 세관서류</button>
             <button class="mt-btn" onclick="openMTIdx(${start+i})" aria-label="마린트래픽에서 배 위치 보기">📍 배위치</button>
             <button class="rp-btn" onclick="openReport(${start+i})" aria-label="리포트">📄 리포트</button>
           </div>
@@ -2324,10 +2324,10 @@ function cusHint(){
   rpEl('cus_upHint').textContent=u?`적재 완료 ${rpHM(u)}`:'';
 }
 function openCustoms(idx){
-  const d=filtered[idx];if(!d)return;
-  cusCur=d;const c=(reportMap[rpKey(d)]||{}).세관||{};
+  const d=idx==null?null:filtered[idx];
+  cusCur=d;const c=d?((reportMap[rpKey(d)]||{}).세관||{}):{};
   cusQty={...(c.품목||{})};
-  rpEl('cusTitle').textContent='🛃 '+(d.선명||'세관서류');rpEl('cus_ship').value=d.선명||'';
+  rpEl('cusTitle').textContent='🛃 '+(d?.선명||'세관서류');rpEl('cus_ship').value=d?.선명||'';
   const dl=rpEl('cusShips');dl.replaceChildren();[...new Set([...fbVessels.map(v=>v.선명),...ALL_DATA.map(x=>x.선명)].filter(Boolean))].sort().forEach(n=>{const o=document.createElement('option');o.value=n;dl.appendChild(o);});
   rpEl('cus_down').value=c.하선일시||'';rpEl('cus_up').value=c.적재일시||'';
   rpEl('cus_etc').value=c.기타||'';
@@ -2370,7 +2370,7 @@ async function makeCustoms(kind){
   const btns=[...document.querySelectorAll('.cus-act')];btns.forEach(b=>b.disabled=true);
   const now=new Date().toISOString();
   try{
-    const same=c.선명===(cusCur.선명||'').toUpperCase();
+    const same=!!cusCur&&c.선명===(cusCur.선명||'').toUpperCase();
     const base={선명:c.선명,updatedAt:now,세관:{...c,요청:now}};
     if(same) await setDoc(doc(db,'reports',rpKey(cusCur)),{...base,선명:cusCur.선명||c.선명,선사:cusCur.선사||''},{merge:true});
     else await setDoc(doc(db,'reports','cus_'+c.선명.replace(/[\/]/g,'_')),base,{merge:true});
